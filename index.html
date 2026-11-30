@@ -1700,6 +1700,11 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
 .tg .tg-det .tg-box{margin-bottom:0;box-shadow:none}
 .tg-media{margin-left:auto;align-self:flex-end;margin-bottom:10px;font-size:12.5px;color:var(--text2)}
 .tg-media b{font-size:15px;font-weight:800;margin-left:6px}
+/* códigos da peça nos clientes (Sabó, Elring…): na lista de peças, embaixo da descrição, e no cadastro */
+.cod-cli{display:block;margin-top:2px;font-size:11.5px;font-weight:500;color:var(--text3)}
+.cod-cli .cc-um{white-space:nowrap}
+.cod-cli-box .fbox-dir,.cod-cli-box h2 .dir{font-weight:500}
+.cod-cli-box table td{vertical-align:middle}
 
 </style>
 </head>
@@ -4117,9 +4122,9 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
   var COLECAO = { mp: 'mps', setor: 'setores', func: 'funcionarios', molde: 'moldes', prod: 'produtos' };
   var CHAVE = { mp: 'cod', setor: 'cod', func: 'mat', molde: 'cod', prod: 'cod' };
   // listas que mudam linha a linha: caminho da lista → campo que identifica a linha
-  var LISTAS = { prod: { itens: 'id' }, setor: { equipamentos: 'id', mps: 'id' }, func: { aloc: 'id' }, mp: { mist: 'id' }, cfg: { encargos: 'ref', 'gastosEquip.itens': 'id', ncms: 'cod', tabelas: 'id' } };
+  var LISTAS = { prod: { itens: 'id', codClientes: 'id' }, setor: { equipamentos: 'id', mps: 'id' }, func: { aloc: 'id' }, mp: { mist: 'id' }, cfg: { encargos: 'ref', 'gastosEquip.itens': 'id', ncms: 'cod', tabelas: 'id' } };
   // ncms: a linha é a própria NCM (código de 8 dígitos); tabelas de preço: T1, T2… (T1 = a tabela geral, preço em p.preco)
-  var PREFIXO = { itens: 'L', equipamentos: 'E', aloc: 'A', tabelas: 'T', mist: 'M', mps: 'U' };
+  var PREFIXO = { itens: 'L', equipamentos: 'E', aloc: 'A', tabelas: 'T', mist: 'M', mps: 'U', codClientes: 'K' };
   // campos sem data (começo do caminho): o valor vale para todas as datas
   var SEM_DATA = {
     mp: ['cod', 'desc', 'grupo', 'un', 'fornecedor', 'obs', 'conferido', 'setor', 'preparo'],   // conferido: último preço conferido nos dados antigos (data)
@@ -6369,7 +6374,7 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
     func: { sb: 'o salário', horasTrab: 'as horas trabalhadas', horasBase: 'as horas base', efic: 'a eficiência', situacao: 'a situação', he: 'as horas extras', vb: 'os valores', aloc: 'os setores', nome: 'o nome', qtd: 'o número de pessoas', modo: 'o tipo de cadastro (pessoa ou função)' },
     setor: { horasOperacao: 'as horas de operação', manual: 'a taxa digitada', equipamentos: 'as máquinas', despTotal: 'os gastos das máquinas', desc: 'o nome', ordem: 'a ordem no roteiro', processo: 'o processo (como fazer)', mps: 'o que é usado no setor' },
     molde: { valor: 'o valor', vida: 'a vida útil', cavidades: 'as cavidades', setor: 'o setor', situacao: 'a situação', ciclosIniciais: 'as injetadas iniciais', desc: 'a descrição' },
-    prod: { preco: 'o preço na tabela geral', precos: 'os preços das tabelas', ncm: 'a NCM', itens: 'a composição', molde: 'o molde', limpeza: 'a limpeza', lote: 'o lote', qf: 'a quantidade de formulação', situacao: 'a situação', desc: 'a descrição' },
+    prod: { preco: 'o preço na tabela geral', precos: 'os preços das tabelas', ncm: 'a NCM', itens: 'a composição', codClientes: 'os códigos nos clientes', molde: 'o molde', limpeza: 'a limpeza', lote: 'o lote', qf: 'a quantidade de formulação', situacao: 'a situação', desc: 'a descrição' },
     terceiro: { preco: 'o preço' },
     cfg: { impostosVendaPct: 'os outros impostos sobre a venda', fiscal: 'os impostos sobre a venda', icmsUF: 'o ICMS por estado', ncms: 'as NCM', tabelas: 'as tabelas de preço', encargos: 'os encargos', taxas: 'as regras das taxas hora', gastosEquip: 'os gastos dos equipamentos', limpeza: 'o setor da limpeza', impostos: 'os impostos de entrada', tempos: 'os tempos', precisao: 'a precisão' }
   };
@@ -6615,8 +6620,29 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
     var n = U.normalizar(txt(v).toUpperCase());
     if (U.LISTA.some(function (u) { return u.cod === n; })) return n;
     if (s === 'pc' || s === 'pecas' || s === 'unidade' || s === 'unidades') return 'un';
+    var s2 = s.replace(/\.$/, '');
+    if (tem(UN_APELIDO, s2)) return UN_APELIDO[s2];
+    if (s2 && s2 !== s) return lerUnidade(s2);
     return NaN;
   }
+  // como a unidade também aparece escrita junto das quantidades ("500 gr", "2 kgs", "1 lt", "3 pcs")
+  var UN_APELIDO = { gr: 'g', grs: 'g', kgs: 'kg', kilo: 'kg', kilos: 'kg', quilo: 'kg', quilos: 'kg', lt: 'L', lts: 'L', ltr: 'L', ltrs: 'L', mls: 'mL', pcs: 'un', und: 'un', unid: 'un', unids: 'un', mt: 'm', mts: 'm', cxs: 'cx', jgs: 'jg' };
+  // a quantidade com a unidade escrita junto: "500 g", "1,5 kg", "250mL", "0,5 L" → {q: 500, un: 'g'}; só o número → {q, un: null}
+  // (o número sozinho já está na unidade do item); unidade que a Central não conhece → {q: NaN, unTxt}. A conta passa para a
+  // unidade do item na conferência (preparar), porque é lá que se sabe a unidade de cada item
+  function lerQtdUn(v) {
+    if (typeof v === 'number') return { q: isFinite(v) ? v : NaN, un: null };
+    var s = txt(v), m;
+    if (!s) return { q: null, un: null };
+    if ((m = /^(-?[\d.,\s]*\d)\s*([^\d\s.,%].*)$/.exec(s))) {
+      var un = lerUnidade(m[2]);
+      if (un === null || un !== un) return { q: NaN, un: null, unTxt: txt(m[2]) };
+      var q = lerNumero(m[1]);
+      return { q: q === null ? NaN : q, un: un };
+    }
+    return { q: lerNumero(s), un: null };
+  }
+  function dicaQtdUn(x) { return x && x.unTxt ? 'tem a unidade "' + x.unTxt + '", que a Central não conhece (use g, kg, mL, L, mm, cm, m, m2, un, mil, cx ou jg)' : DICA.qtdUn; }
   function opcoes(lista) {
     var mapa = {}; lista.forEach(function (o) { o.forEach(function (s) { mapa[semAcento(s)] = o[0]; }); });
     var f = opcao(mapa);
@@ -6655,12 +6681,12 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
     if (/^(comprada|comprado|nenhuma|nao|sem mistura)$/.test(semAcento(s))) return [];
     var partes = s.split(';').map(txt).filter(Boolean);
     for (var i = 0; i < partes.length; i++) {
-      var p = partes[i], k = p.lastIndexOf(':'), cod, q, m;
-      if (k > 0) { cod = txt(p.slice(0, k)); q = lerNumero(p.slice(k + 1)); }
+      var p = partes[i], k = p.lastIndexOf(':'), cod, q, m, un = null;
+      if (k > 0) { cod = txt(p.slice(0, k)); var qu = lerQtdUn(p.slice(k + 1)); q = qu.q; un = qu.un; }
       else if ((m = /^(.+?)\s+(-?[\d.,]+)$/.exec(p))) { cod = txt(m[1]); q = lerNumero(m[2]); }
       else return NaN;
       if (!cod || q === null || !isFinite(q) || !(q > 0)) return NaN;
-      res.push({ mp: cod, qtd: q });
+      res.push(un ? { mp: cod, qtd: q, _un: un, _k: i + 1 } : { mp: cod, qtd: q, _k: i + 1 });
     }
     return res.length ? res : NaN;
   }
@@ -6692,7 +6718,7 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
       // planilhas antigas: ainda são lidas, não saem mais
       ['Gera crédito (ICMS; IPI; PIS; COFINS)', 'cred', 'creditos', false, 'Só nas planilhas antigas: agora cada imposto tem a coluna "Crédito de …" ao lado', null, true],
       ['Mistura: componentes (código: quantidade)', 'mist', 'mistura', false, 'Só nas planilhas antigas: a receita agora fica na aba Fórmulas', null, true],
-      ['Mistura: a receita rende', 'rende', 'numero', false, 'Só nas planilhas antigas (ver a aba Fórmulas)', null, true]],
+      ['Mistura: a receita rende', 'rende', 'qtdUn', false, 'Só nas planilhas antigas (ver a aba Fórmulas)', null, true]],
       antigas: [['Impostos da compra (%)', 'A coluna "Impostos da compra (%)" é da versão antiga: os impostos da compra agora têm uma coluna cada (ICMS, IPI, PIS e COFINS da compra). Baixe o modelo novo.'], ['Impostos do frete (%)', 'A coluna "Impostos do frete (%)" é da versão antiga: use "Créditos sobre o frete (%)". Baixe o modelo novo.']],
       exemplo: { cod: 'EXEMPLO-MP1', desc: 'Borracha NBR 33% (linha de exemplo: apague)', tipoMp: 'comprada', grupo: '001', un: 'kg', situacao: 'ativo', fornecedor: 'Distribuidor de elastômeros', vc: '28,50', icms: '12', ipi: '0', pis: '1,65', cofins: '7,6', v1: '0,60' } },
     // as fórmulas (feitas de matérias-primas compradas): uma linha por fórmula, com a identificação, o setor que fabrica,
@@ -6704,7 +6730,7 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
       ['Unidade', 'un', 'unidade', false, 'A unidade da fórmula pronta, em que ela entra na composição das peças (ex.: L). Obrigatória na fórmula nova'],
       ['Situação', 'situacao', 'situacao', false, 'Em branco = ativo'],
       ['Setor que fabrica', 'setor', 'texto', false, 'O código do setor onde a fórmula é preparada (ex.: ADESIVO). "nenhum" tira o setor'],
-      ['A receita rende', 'rende', 'numero', false, 'Quanto a receita inteira faz, na unidade da fórmula (aparece ao lado do número). Ex.: 1 kg de Chem + 2 L de solvente rendem 3 L'],
+      ['A receita rende', 'rende', 'qtdUn', false, 'Quanto a receita inteira faz, na unidade da fórmula (aparece ao lado do número). Ex.: 1 kg de Chem + 2 L de solvente rendem 3 L. Pode escrever com outra unidade da mesma grandeza (ex.: 1800 g numa fórmula em kg): a Central converte'],
       ['Custo da fórmula por unidade (R$)', '_custoMist', 'ver', false, 'A soma dos componentes (cada um com os créditos dos impostos dele) ÷ o que a receita rende'],
       ['Como preparar', 'preparo', 'texto', false, 'O passo a passo da fórmula. Para pular linha dentro da célula: Alt+Enter'],
       ['Observação', 'obs', 'texto']],
@@ -6755,11 +6781,11 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
       ['Quantidade de formulação', 'qf', 'numero', false, 'Em branco = 1'], ['Peças por preparação (lote)', 'lote', 'numero', false, 'Quantas peças são feitas a cada preparação da máquina', ['Lote econômico']], ['Preço na tabela geral (R$)', 'preco', 'numero', false, 'Só produto acabado. As outras tabelas ficam na aba Tabelas de preço', ['Preço de venda (R$)']], ['NCM', 'ncm', 'ncm', false, '8 dígitos, cadastrado na aba NCM'], ['Molde', 'molde', 'texto'],
       ['Limpeza', 'limpezaModo', 'limpeza', false, 'nenhuma, interna ou terceiro'], ['Peças limpas por hora', 'limpezaPph', 'numero', false, 'Só na limpeza interna (obrigatório). Limpeza no terceiro: o preço por peça vai na aba Preços do terceiro'], ['Situação', 'situacao', 'situacao'], ['Observação', 'obs', 'texto'], ['Descrição complementar', 'descComp', 'texto'], ['Notas', 'notas', 'texto', false, 'Texto livre sobre a peça (não entra no custo)'],
       ['Tipo da linha', 'lTipo', 'tipoLinha', false, 'Matéria-prima, Semi-acabado, Produto acabado ou Etapa de produção. Uma linha da planilha por linha da fórmula'],
-      ['Item da linha (código)', 'lRef', 'texto'], ['Quantidade', 'lQtd', 'numero', false, 'Para matéria-prima e componentes, na quantidade de formulação'],
+      ['Item da linha (código)', 'lRef', 'texto'], ['Quantidade', 'lQtd', 'qtdUn', false, 'Para matéria-prima e componentes, na quantidade de formulação, na unidade do item (ou escreva com a unidade, ex.: 500 g)'],
       ['Peças por hora (etapa)', 'lPph', 'numero', false, 'Só etapa de produção. Ou use uma das colunas de tempo da etapa'], ['Preparação (hh:mm)', 'lSetup', 'horas', false, 'Tempo de preparação da máquina, ex.: 1:30'], ['Pessoas', 'lHomens', 'numero'], ['Máquinas', 'lMaquinas', 'numero'], ['Refugo (%)', 'lRefugo', 'numero'], ['Fase', 'lFase', 'texto'],
       ['Tempo da etapa (hh:mm)', 'lTempoSex', 'horas', false, 'Só etapa de produção, no lugar das peças por hora: o tempo para a quantidade de formulação, ex.: 1:30'], ['Tempo da etapa (horas centesimais)', 'lTempoCen', 'numero', false, 'Ex.: 1,5 = uma hora e meia'],
       ['Preparação (minutos)', 'lSetupMin', 'numero'], ['Preparação (horas centesimais)', 'lSetupCen', 'numero'],
-      ['Reaproveitamento (matéria-prima)', 'lReapMp', 'texto', false, 'O código da matéria-prima que volta para o estoque'], ['Quantidade reaproveitada', 'lReapQtd', 'numero']],
+      ['Reaproveitamento (matéria-prima)', 'lReapMp', 'texto', false, 'O código da matéria-prima que volta para o estoque'], ['Quantidade reaproveitada', 'lReapQtd', 'qtdUn', false, 'Na unidade da matéria-prima reaproveitada (ou escreva com a unidade, ex.: 20 g)']],
       exemplo: ['EXEMPLO-P1', 'Anel O-ring NBR (linha de exemplo: apague)', 'Produto acabado', '201', 'un', '1', '20000', '0,12', '40169300', 'EXEMPLO-MD1', 'interna', '8000', 'ativo', '', '', '', 'Matéria-prima', 'EXEMPLO-MP1', '0,00042', '', '', '', '', '', 'Injeção', '', '', '', '', '', ''] },
     { id: 'peca', nome: 'Peças', chave: 'cod', colunas: [
       ['Código da peça', 'cod', 'texto', true], ['Descrição', 'desc', 'texto', true], ['Tipo', 'tipo', 'tipoPeca', true, 'Produto acabado (o que se vende) ou Semi-acabado (entra em outra peça)'], ['Grupo', 'grupo', 'texto'], ['Unidade', 'un', 'unidade', true],
@@ -6779,7 +6805,7 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
       ['Tipo da linha', 'lTipo', 'tipoLinha', true, 'Matéria-prima, Semi-acabado, Produto acabado ou Etapa de produção'],
       ['Item (código)', 'lRef', 'texto', true, 'O código da matéria-prima, do semi-acabado, da peça ou do setor (etapa de produção)', ['Item da linha (código)']],
       ['Descrição do item', '_descItem', 'ver', false, 'O nome do item'],
-      ['Quantidade', 'lQtd', 'numero', false, 'Matéria-prima e componentes: quanto vai na quantidade de formulação da peça, na unidade do item'],
+      ['Quantidade', 'lQtd', 'qtdUn', false, 'Matéria-prima e componentes: quanto vai na quantidade de formulação da peça, na unidade do item (ou escreva com a unidade, ex.: 500 g, 1,5 kg)'],
       ['Unidade do item', '_unItem', 'ver', false, 'A unidade da quantidade (a do cadastro do item)'],
       ['Peças por hora (etapa)', 'lPph', 'numero', false, 'Só etapa de produção: quantas peças por hora. Ou use uma das colunas de tempo da etapa (no fim da aba)'],
       ['Preparação (hh:mm)', 'lSetup', 'horas', false, 'Tempo de preparação da máquina, ex.: 1:30'],
@@ -6788,8 +6814,15 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
       ['Custo da linha por peça (R$)', '_custoLinha', 'ver', false, 'Quanto esta linha custa em cada peça hoje (com o refugo das etapas seguintes)'],
       ['Tempo da etapa (hh:mm)', 'lTempoSex', 'horas', false, 'Só etapa de produção, no lugar das peças por hora: o tempo para a quantidade de formulação, ex.: 1:30'], ['Tempo da etapa (horas centesimais)', 'lTempoCen', 'numero', false, 'Ex.: 1,5 = uma hora e meia'],
       ['Preparação (minutos)', 'lSetupMin', 'numero'], ['Preparação (horas centesimais)', 'lSetupCen', 'numero'],
-      ['Reaproveitamento (matéria-prima)', 'lReapMp', 'texto', false, 'O código da matéria-prima que volta para o estoque'], ['Quantidade reaproveitada', 'lReapQtd', 'numero']],
+      ['Reaproveitamento (matéria-prima)', 'lReapMp', 'texto', false, 'O código da matéria-prima que volta para o estoque'], ['Quantidade reaproveitada', 'lReapQtd', 'qtdUn', false, 'Na unidade da matéria-prima reaproveitada (ou escreva com a unidade, ex.: 20 g)']],
       exemplo: { cod: 'EXEMPLO-P1', 'e1:lPph': '1200', 'e1:lHomens': '1', 'e1:lMaquinas': '1', 'e1:lRefugo': '2', 'p1:lRef': 'EXEMPLO-MP1', 'p1:lQtd': '0,00042', 'p1:lFase': 'Injeção', 'p2:lRef': 'EXEMPLO-S1', 'p2:lFase': 'Injeção' } },
+    { id: 'codcli', nome: 'Códigos dos clientes', chave: 'cod', agrupada: true, colunas: [
+      ['Código da peça', 'cod', 'texto', true, 'A peça (o código da aba Peças). Uma linha por código de cliente: a peça com dois clientes tem duas linhas'],
+      ['Descrição da peça', '_descPeca', 'ver', false, 'O nome da peça (vem da aba Peças)'],
+      ['Cliente', 'cliente', 'texto', false, 'O nome do cliente (ex.: Sabó, Elring). Escreva sempre igual. "nenhum" (com o código em branco) tira todos os códigos da peça'],
+      ['Código no cliente', 'codigo', 'texto', false, 'O código que este cliente usa para a peça. Um código de um cliente é de uma peça só'],
+      ['Observação', 'obs', 'texto', false, 'Opcional (ex.: código antigo, desenho do cliente)']],
+      exemplo: { cod: 'EXEMPLO-P1', cliente: 'Sabó', codigo: 'SB-12345', obs: 'linha de exemplo: apague' } },
     { id: 'ncm', nome: 'NCM', chave: 'cod', colunas: [
       ['Código NCM', 'cod', 'ncm', true, '8 dígitos, ex.: 4016.93.00'], ['Descrição', 'desc', 'texto'], ['IPI (%)', 'ipi', 'numero', false, 'Por fora: soma na nota, não é receita'],
       ['ICMS (%) — exceção', 'icms', 'numero', false, 'Em branco = o ICMS do estado de cada tabela'], ['PIS (%) — exceção', 'pis', 'numero', false, 'Em branco = o geral'], ['COFINS (%) — exceção', 'cofins', 'numero', false, 'Em branco = o geral']],
@@ -6943,7 +6976,7 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
       titulo: 'Central de Custos — planilha de cadastros',
       passos: ['Uma aba por tipo de cadastro. Preencha a partir da linha 3 (a linha 2, com ⓘ, explica cada coluna). A linha de exemplo (cinza, código começando com EXEMPLO) é ignorada: apague ou escreva por cima.',
         'Código que já existe na Central é atualizado (só o que mudou); código novo é criado. Abas que você não usar podem ficar vazias.',
-        'Números no padrão brasileiro (1.500,25); datas dd/mm/aaaa. Não mude os títulos da linha 1.',
+        'Números no padrão brasileiro (1.500,25); datas dd/mm/aaaa. Não mude os títulos da linha 1. Quantidades aceitam a unidade escrita junto (500 g, 1,5 kg, 250 mL): a Central converte para a unidade do item.',
         'O que é cada coluna e como ela entra no cálculo: na linha 2 de cada aba, na nota do título (passe o mouse) e na aba "Explicação das colunas". Nas colunas de opção (Unidade, Situação, Tipo…), clique na célula e escolha na lista.',
         'Para baixar os dados que já estão na Central (para conferir ou mudar em massa), use "Baixar com todos os dados".'],
       fim: ['Impostos: o regime, as alíquotas da venda e o ICMS de cada estado ficam na aba Configuração; os da compra, em cada matéria-prima. Confira as alíquotas com o seu contador.',
@@ -7125,8 +7158,8 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
         x._linhaMist = n; x._linhasMist = [n];
         if (Array.isArray(x.mist)) { erro(res.erros, 'mp', n, cod + ': a receita está na aba Fórmulas e também na coluna antiga "Mistura: componentes". Deixe só na aba Fórmulas.'); return; }
         if (x.tipoMp === 'comprada' && l.mist.length) { erro(res.erros, 'mp', n, cod + ' está como comprada (coluna Tipo da aba Matérias-primas), mas tem componentes na aba Fórmulas. Apague a linha dela na aba Matérias-primas (as fórmulas ficam só na aba Fórmulas).'); return; }
-        if (l.mist.length) x.mist = l.mist.map(function (c) { return { mp: c.mp, qtd: c.qtd }; });
-        if (l.rende !== null) x.rende = l.rende;
+        if (l.mist.length) x.mist = l.mist.map(function (c) { var y = { mp: c.mp, qtd: c.qtd, _k: c._k }; if (c._un) y._un = c._un; return y; });
+        if (l.rende !== null) { x.rende = l.rende; if (l._un_rende) x._un_rende = l._un_rende; else delete x._un_rende; }
         // a identificação da aba Fórmulas: vale quando a aba Matérias-primas não trouxe (em branco = não muda)
         ['desc', 'grupo', 'un', 'situacao', 'obs'].forEach(function (k) { if (l[k] !== null && l[k] !== undefined && (x._soMistura || x[k] === null || x[k] === undefined)) x[k] = l[k]; });
         if (l.setor !== null && l.setor !== undefined) x.setor = l.setor;
@@ -7137,9 +7170,9 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
   // Fórmulas com uma linha por peça: "Etapa: peças por hora" (a 2ª etapa: "Etapa 2: …") e "Passo 3: item", "Passo 3: quantidade", "Passo 3: fase"
   var RE_PASSO = /^passo\s+(\d{1,3})\s*:\s*(.+?)\s*$/i, RE_ETAPA = /^etapa(?:\s+(\d{1,2}))?\s*:\s*(.+?)\s*$/i, RE_COMP = /^(componente|quantidade)\s+(\d{1,2})(?:\s*\(c[oó]digo\))?\s*$/i;
   var CAMPOS_PASSO = [['item', 'lRef', 'texto', 'O código da matéria-prima, da peça ou do setor (etapa de produção) deste passo. Os passos vão na ordem da fabricação: o refugo de uma etapa encarece o que vem antes dela. Passe o mouse no código para ver o nome, a unidade e o custo na peça'],
-    ['quantidade', 'lQtd', 'numero', 'Quanto do item vai na quantidade de formulação da peça, na unidade dele (aparece ao lado do número). Na etapa de produção fica em branco: a velocidade vai em "Etapa: peças por hora"'],
+    ['quantidade', 'lQtd', 'qtdUn', 'Quanto do item vai na quantidade de formulação da peça, na unidade dele (aparece ao lado do número). Com outra unidade, escreva junto (ex.: 500 g, 1,5 kg, 250 mL): a Central converte. Na etapa de produção fica em branco: a velocidade vai em "Etapa: peças por hora"'],
     ['setor', 'lFase', 'texto', 'O código do setor em que o item é usado (ex.: ADESIVO). Em branco = o setor em que a matéria-prima está cadastrada (aba Processos)', ['fase']],
-    ['reaproveitamento (matéria-prima)', 'lReapMp', 'texto', 'O código da matéria-prima que volta para o estoque'], ['quantidade reaproveitada', 'lReapQtd', 'numero', '']];
+    ['reaproveitamento (matéria-prima)', 'lReapMp', 'texto', 'O código da matéria-prima que volta para o estoque'], ['quantidade reaproveitada', 'lReapQtd', 'qtdUn', 'Na unidade da matéria-prima reaproveitada (ou escreva com a unidade, ex.: 20 g)']];
   var CAMPOS_ETAPA = [['feita no terceiro', 'lTerc', 'texto', 'sim = a etapa é feita no terceiro: o custo é o preço por peça dele, sem peças por hora, pessoas e máquinas. Em branco = na fábrica'],
     ['peças por hora', 'lPph', 'numero', 'A velocidade da etapa de produção da peça (o setor fica nos passos, na posição em que a etapa acontece)'],
     ['preparação (hh:mm)', 'lSetup', 'horas', 'Tempo de preparação da máquina, ex.: 1:30'], ['pessoas', 'lHomens', 'numero', 'Quantas pessoas trabalham na etapa (em branco = 1)'], ['máquinas', 'lMaquinas', 'numero', 'Quantas máquinas (em branco = 1)'],
@@ -7148,7 +7181,7 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
     ['preparação (minutos)', 'lSetupMin', 'numero', ''], ['preparação (horas centesimais)', 'lSetupCen', 'numero', '']];
   var CAMPOS_L = CAMPOS_PASSO.concat(CAMPOS_ETAPA).map(function (c) { return c[1]; });
   function tituloEtapa(n, campo, uma) { return 'Etapa' + (uma ? '' : ' ' + n) + ': ' + campo; }
-  function lerCampoL(tipo, v) { return tipo === 'texto' ? txt(v) : tipo === 'horas' ? lerHoras(v) : lerNumero(v); }
+  function lerCampoL(tipo, v) { return tipo === 'texto' ? txt(v) : tipo === 'horas' ? lerHoras(v) : tipo === 'qtdUn' ? lerQtdUn(v) : lerNumero(v); }
   // a aba Fórmulas com uma linha por peça → as linhas da composição (como na planilha com uma linha por linha), com o tipo a descobrir
   function lerFormulaLarga(a, m, r0, res) {
     var tit = m[0].map(txt), iCod = -1, passos = {}, etapas = {}, usadas = {}, dup = [];
@@ -7166,6 +7199,7 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
     var r1 = inicioDados(m);
     var le = function (d, v, n) {
       var x = lerCampoL(d.tipo, v);
+      if (d.tipo === 'qtdUn') { if (x.q !== x.q) { erro(res.erros, a.id, n, d.titulo + ': "' + txt(v) + '" ' + dicaQtdUn(x) + '.'); return undefined; } return x; }
       if ((typeof x === 'number' && isNaN(x)) || x !== x) { erro(res.erros, a.id, n, d.titulo + ': "' + txt(v) + '" ' + (DICA[d.tipo] || 'não serve') + '.'); return undefined; }
       return x;
     };
@@ -7190,7 +7224,7 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
       ks.forEach(function (k) {
         var p = passos[k], o = { _linha: n, _passo: k, _inferir: true, _etapas: ets, cod: cod, lPasso: k, lTipo: null }, algum = false;
         CAMPOS_L.forEach(function (f) { o[f] = null; });
-        CAMPOS_PASSO.forEach(function (c) { var d = p[c[1]]; if (!d) return; var v = cel[d.i]; if (vazio(v)) return; algum = true; var x = le(d, v, n); if (x !== undefined) o[c[1]] = x; });
+        CAMPOS_PASSO.forEach(function (c) { var d = p[c[1]]; if (!d) return; var v = cel[d.i]; if (vazio(v)) return; algum = true; var x = le(d, v, n); if (x === undefined) return; if (d.tipo === 'qtdUn') { o[c[1]] = x.q; if (x.un) o['_un_' + c[1]] = x.un; } else o[c[1]] = x; });
         if (!algum) return;
         if (vazio(o.lRef)) { erro(res.erros, a.id, n, 'Passo ' + k + ': falta o item (o código da matéria-prima, da peça ou do setor).'); return; }
         o.lRef = txt(o.lRef); daPeca.push(o);
@@ -7238,12 +7272,13 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
         var c = comps[k], vm = tem(c, 'mp') ? cel[c.mp] : '', vq = tem(c, 'qtd') ? cel[c.qtd] : '';
         if (vazio(vm) && vazio(vq)) return;
         if (vazio(vm)) { erro(res.erros, a.id, n, cod + ': há a Quantidade ' + k + ' sem o Componente ' + k + '.'); return; }
-        var q = lerNumero(vq);
+        var qu = lerQtdUn(vq), q = qu.q;
         if (q === null) { erro(res.erros, a.id, n, cod + ': falta a Quantidade ' + k + ' (de ' + txt(vm) + ').'); return; }
+        if (qu.unTxt) { erro(res.erros, a.id, n, cod + ': a Quantidade ' + k + ' (de ' + txt(vm) + ') "' + txt(vq) + '" ' + dicaQtdUn(qu) + '.'); return; }
         if (!isFinite(q) || !(q > 0)) { erro(res.erros, a.id, n, cod + ': a Quantidade ' + k + ' (de ' + txt(vm) + ') precisa ser um número maior que zero ("' + txt(vq) + '").'); return; }
-        mist.push({ mp: txt(vm), qtd: q });
+        mist.push(qu.un ? { mp: txt(vm), qtd: q, _un: qu.un, _k: k } : { mp: txt(vm), qtd: q, _k: k });
       });
-      if (iRende >= 0 && !vazio(cel[iRende])) { var rv = lerNumero(cel[iRende]); if (rv === null || !isFinite(rv)) erro(res.erros, a.id, n, 'A receita rende: "' + txt(cel[iRende]) + '" não é um número.'); else rende = rv; }
+      if (iRende >= 0 && !vazio(cel[iRende])) { var rq = lerQtdUn(cel[iRende]), rv = rq.q; if (rv === null || !isFinite(rv)) erro(res.erros, a.id, n, 'A receita rende: "' + txt(cel[iRende]) + '" ' + (rq.unTxt ? dicaQtdUn(rq) : 'não é um número') + '.'); else { rende = rv; if (rq.un) o._un_rende = rq.un; } }
       o.mist = mist; o.rende = rende;
       res.linhas[a.id].push(o);
     }
@@ -7314,7 +7349,7 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
   var RE_PRECO_TAB = /^pre[cç]o:\s*(.+?)\s*\(R\$\)\s*$/i;
   var RE_BENEF_FUNC = /^benef[ií]cio:\s*(desconto (?:no|na|do|da|de) )?(.+?)\s*\(R\$ por m[eê]s(?: ou % do sal[aá]rio)?\)\s*$/i;
   var LEITOR = {
-    numero: lerNumero, inteiro: function (v) { var x = lerNumero(v); return x === null || isNaN(x) ? x : (Math.round(x) === x ? x : NaN); },
+    numero: lerNumero, qtdUn: function (v) { return lerQtdUn(v).q; }, inteiro: function (v) { var x = lerNumero(v); return x === null || isNaN(x) ? x : (Math.round(x) === x ? x : NaN); },
     benef: function (v) { var t = semAcento(v); if (/^nao( recebe)?$/.test(t)) return 'nao'; return lerNumero(v); },
     desconto: function (v) { if (/%\s*$/.test(txt(v))) { var x = lerNumero(v); return x === null ? null : isNaN(x) ? NaN : { pct: x }; } return lerNumero(v); },
     mistura: lerMistura,
@@ -7348,6 +7383,7 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
   var DICA = {
     credUm: 'use sim, não ou padrão', tipoMp: 'use comprada ou fórmula',
     numero: 'não é um número', mistura: 'use o código de cada componente e a quantidade, ex.: CHEM-1142: 1; SOLV-467: 2 (ou "comprada")', tabPreco: 'use o preço em reais (ou "sem preço" para tirar a peça da tabela)', benef: 'use um valor em reais ou "não recebe"', desconto: 'use um valor em reais (ex.: 160) ou o % do salário base (ex.: 6%)', inteiro: 'precisa ser um número inteiro', data: 'não é uma data (use dd/mm/aaaa)', lista5: 'use até 5 percentuais separados por ponto e vírgula',
+    qtdUn: 'não é uma quantidade (use o número, na unidade do item, ou o número com a unidade, ex.: 500 g, 1,5 kg, 250 mL)',
     horas: 'use horas e minutos, ex.: 1:30', unidade: 'unidade desconhecida (use kg, g, L, mL, m, cm, mm, m2, un, mil, cx ou jg)', situacao: 'use ativo ou inativo',
     tipoPeca: 'use Produto acabado ou Semi-acabado', tipoLinha: 'use Matéria-prima, Semi-acabado, Produto acabado ou Etapa de produção', limpeza: 'use nenhuma, interna ou terceiro',
     alocacao: 'use o código do setor e o percentual, ex.: S03 70; S04 30',
@@ -7380,6 +7416,7 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
       else if (c[2] === 'bruto') { x = v; if (typeof v === 'number' && XLSX) o._serial = lerData(v, XLSX); }
       else if (c[2] === 'data') x = lerData(v, XLSX);
       else if (c[2] === 'alocacao') x = lerAlocacao(v);
+      else if (c[2] === 'qtdUn') { var qu = lerQtdUn(v); x = qu.q; if (qu.un) o['_un_' + c[1]] = qu.un; if (x !== x) { erro(erros, a.id, linha._linha, c[0] + ': "' + txt(v) + '" ' + dicaQtdUn(qu) + '.'); x = null; } }
       else x = LEITOR[c[2]](v);
       if (typeof x === 'number' && isNaN(x) || x !== x) { erro(erros, a.id, linha._linha, c[0] + ': "' + txt(v) + '" ' + (DICA[c[2]] || (LEITOR[c[2]] || {}).dica || 'não serve') + '.'); x = null; }
       o[c[1]] = x;
@@ -7508,7 +7545,7 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
   function camposMudados(aba, d) {
     var out = [];
     Object.keys((d && d.campos) || {}).forEach(function (p) { var r = rotuloCampo(aba, p); if (out.indexOf(r) < 0) out.push(r); });
-    Object.keys((d && d.linhas) || {}).forEach(function (c) { var r = { itens: 'Composição', equipamentos: 'Máquinas', aloc: 'Setores (alocação)', mist: 'Receita da fórmula' }[c] || c; if (out.indexOf(r) < 0) out.push(r); });
+    Object.keys((d && d.linhas) || {}).forEach(function (c) { var r = { itens: 'Composição', equipamentos: 'Máquinas', aloc: 'Setores (alocação)', mist: 'Receita da fórmula', codClientes: 'Códigos nos clientes' }[c] || c; if (out.indexOf(r) < 0) out.push(r); });
     return out;
   }
   // emp: a empresa (com o registro); lido: o que ler() devolveu; opts {desde, hoje, configPadrao}.
@@ -7613,6 +7650,30 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
     (L.molde || []).forEach(function (l) { if (!vazio(l.cod)) naPlanilha.molde['#' + l.cod] = true; });
     pecas.forEach(function (g) { naPlanilha.prod['#' + g.cod] = true; });
     function existe(tipo, ref) { return !!naPlanilha[tipo]['#' + ref] || R.existeEm(emp, tipo, ref, D); }
+    // a unidade do item (a da planilha, quando ele vem nela; senão a do cadastro) e a quantidade escrita com outra unidade
+    // ("500 g" num item em kg) passada para ela. Cada conferência refaz a conta a partir do que foi lido: a linha não muda
+    var cacheUn = {};
+    function unDoItem(tipo, ref) {
+      var r = txt(ref), u = '', kc = tipo + '|' + r;
+      if (!r) return '';
+      if (tem(cacheUn, kc)) return cacheUn[kc];
+      if (tipo === 'MP') {
+        (L.mp || []).forEach(function (x) { if (!u && txt(x.cod) === r && typeof x.un === 'string' && x.un) u = x.un; });
+        if (!u) { var b = itemDe(emp, 'mp', r, D); u = b && b.un ? b.un : ''; }
+      } else if (tipo === 'SA' || tipo === 'PA') {
+        pecas.forEach(function (g) { if (!u && g.cod === r && g.dados.un) u = g.dados.un; });
+        if (!u) { var p = itemDe(emp, 'prod', r, D); u = p && p.un ? p.un : ''; }
+      }
+      return (cacheUn[kc] = u ? U.normalizar(u) : '');
+    }
+    // → {v: a quantidade na unidade do item} ou {erro: 'está em mL, mas … é em kg: use kg ou g …'}
+    function naUnDoItem(q, un, base, nome) {
+      if (!un || typeof q !== 'number' || q !== q) return { v: q };
+      if (!base) return { erro: 'está em ' + U.sigla(un) + ', mas não deu para saber a unidade de ' + nome + ': escreva só o número, na unidade do cadastro dele' };
+      var ok = U.compativeis(base);
+      if (ok.indexOf(un) < 0) return { erro: 'está em ' + U.sigla(un) + ', mas ' + nome + ' é em ' + U.sigla(base) + (ok.length > 1 ? ': use ' + ok.map(function (c) { return U.sigla(c); }).join(' ou ') + ' (ou só o número, em ' + U.sigla(base) + ')' : ': escreva só o número, em ' + U.sigla(base)) };
+      return { v: U.converter(q, un, base) };
+    }
 
     // um cadastro: novo (criar) ou já existente (alterar só o que mudou)
     function pedido(aba, tipo, ref, linha, montar) {
@@ -7939,6 +8000,13 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
       if (!vazio(l.setor) && !existe('setor', l.setor)) { erro(erros, 'mp', l._linhaMist || l._linha, l.cod + ': o setor que fabrica (' + l.setor + ') não existe.'); return; }
       if (l.vc === null && !seraMix && (!base0 || vazio(base0.vc) || (M.ehMistura(base0) && !(+base0.vc > 0)))) { erro(erros, 'mp', l._linha, 'Falta Valor de compra (a matéria-prima comprada precisa do preço da nota).'); return; }
       if (l.vc !== null && l.vc < 0) { erro(erros, 'mp', l._linha, 'O valor de compra não pode ser negativo.'); return; }
+      // a receita escrita com outra unidade (500 g num componente em kg; 1800 g de rendimento numa fórmula em kg)
+      var rendeL = l.rende, qtdMist = null;
+      if (l._un_rende && typeof l.rende === 'number') {
+        var cvR = naUnDoItem(l.rende, l._un_rende, U.normalizar(txt(l.un)), 'a fórmula ' + l.cod);
+        if (cvR.erro) { erro(erros, 'mp', l._linhaMist || l._linha, l.cod + ': "A receita rende" ' + cvR.erro + '.'); return; }
+        rendeL = cvR.v;
+      }
       if (ehMixL(l)) {
         var vistosM = {}, ruimM = null;
         l.mist.forEach(function (c) {
@@ -7950,7 +8018,14 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
           vistosM['#' + c.mp] = true;
         });
         if (ruimM) { erro(erros, 'mp', l._linhaMist || l._linha, (l._linhaMist ? l.cod + ': ' : 'Fórmula: ') + ruimM + '.'); return; }
-        var rendeF = l.rende !== null && l.rende !== undefined ? l.rende : (base0 ? +base0.rende || 0 : 0);
+        qtdMist = [];
+        l.mist.forEach(function (c) {
+          var cv = c._un ? naUnDoItem(c.qtd, c._un, unDoItem('MP', c.mp), c.mp) : { v: c.qtd };
+          if (cv.erro && !ruimM) ruimM = 'a Quantidade ' + (c._k || '') + ' (de ' + c.mp + ') ' + cv.erro;
+          qtdMist.push(cv.v);
+        });
+        if (ruimM) { erro(erros, 'mp', l._linhaMist || l._linha, (l._linhaMist ? l.cod + ': ' : 'Fórmula: ') + ruimM + '.'); return; }
+        var rendeF = rendeL !== null && rendeL !== undefined ? rendeL : (base0 ? +base0.rende || 0 : 0);
         if (!(rendeF > 0)) { erro(erros, 'mp', l._linhaMist || l._linha, l._linhaMist ? l.cod + ': informe quanto a receita rende (coluna "A receita rende" da aba Fórmulas, maior que zero).' : 'Mistura: informe quanto a receita rende (coluna "Mistura: a receita rende", maior que zero).'); return; }
       }
       var cols = ['icms', 'ipi', 'pis', 'cofins', 'freteP', 'freteCred'];
@@ -7971,10 +8046,10 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
         if (l.preparo !== null && l.preparo !== undefined) { if (l.preparo) it.preparo = l.preparo; else delete it.preparo; }
         // a receita da mistura: as linhas novas pegam o número da antiga do mesmo componente; "comprada" tira a receita
         if (Array.isArray(l.mist)) {
-          if (l.mist.length) { var mist = l.mist.map(function (c) { return { mp: c.mp, qtd: c.qtd }; }); reaproveitarIds(it.mist, mist, function (c) { return c.mp; }); it.mist = juntarAntigas(it.mist, mist); }
+          if (l.mist.length) { var mist = l.mist.map(function (c, i) { return { mp: c.mp, qtd: qtdMist ? qtdMist[i] : c.qtd }; }); reaproveitarIds(it.mist, mist, function (c) { return c.mp; }); it.mist = juntarAntigas(it.mist, mist); }
           else { it.mist = []; delete it.rende; delete it.setor; delete it.preparo; }
         }
-        if (l.rende !== null && l.rende !== undefined && Array.isArray(it.mist) && it.mist.length) it.rende = l.rende;
+        if (rendeL !== null && rendeL !== undefined && Array.isArray(it.mist) && it.mist.length) it.rende = rendeL;
         // o crédito que a planilha mostrou em cinza (o padrão do regime): igual ao padrão = continua no padrão
         // os créditos que vieram: a coluna antiga (os quatro de uma vez) ou as colunas de cada imposto (a que não veio fica como está)
         var lcr = l.cred;
@@ -8163,9 +8238,15 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
           if (terc) linhaSP.terceiro = true; else if (l._colTerc) linhaSP._semTerc = true;
           return linhaSP;
         }
-        if (typeof l.lQtd === 'number' && l.lQtd < 0) { erro(erros, 'prod', l._linha, (l._passo ? pp(l) : '') + 'a quantidade não pode ser negativa.'); ok = false; return null; }
-        if (!(l.lQtd > 0)) avisos.push({ k: 'prod|' + g.cod, aba: 'prod', linha: l._linha, msg: (l._passo ? pp(l) : '') + txt(l.lRef) + ' está sem quantidade: não entra no custo da peça até preencher.' });
-        return comReap(l, { tipo: l.lTipo, ref: l.lRef, qtd: l.lQtd > 0 || l.lQtd === 0 ? l.lQtd : '', fase: l.lFase || '' });
+        var cq = l._un_lQtd ? naUnDoItem(l.lQtd, l._un_lQtd, unDoItem(l.lTipo, l.lRef), txt(l.lRef)) : { v: l.lQtd };
+        if (cq.erro) { erro(erros, 'prod', l._linha, (l._passo ? pp(l) : txt(l.lRef) + ': ') + 'a quantidade ' + cq.erro + '.'); ok = false; return null; }
+        var qL = cq.v, cr = l._un_lReapQtd && !vazio(l.lReapMp) ? naUnDoItem(l.lReapQtd, l._un_lReapQtd, unDoItem('MP', l.lReapMp), txt(l.lReapMp)) : { v: l.lReapQtd };
+        if (cr.erro) { erro(erros, 'prod', l._linha, (l._passo ? pp(l) : txt(l.lRef) + ': ') + 'a quantidade reaproveitada ' + cr.erro + '.'); ok = false; return null; }
+        if (typeof qL === 'number' && qL < 0) { erro(erros, 'prod', l._linha, (l._passo ? pp(l) : '') + 'a quantidade não pode ser negativa.'); ok = false; return null; }
+        if (!(qL > 0)) avisos.push({ k: 'prod|' + g.cod, aba: 'prod', linha: l._linha, msg: (l._passo ? pp(l) : '') + txt(l.lRef) + ' está sem quantidade: não entra no custo da peça até preencher.' });
+        var oL = comReap(l, { tipo: l.lTipo, ref: l.lRef, qtd: qL > 0 || qL === 0 ? qL : '', fase: l.lFase || '' });
+        if (oL.reapQtd !== undefined && l._un_lReapQtd) oL.reapQtd = cr.v;
+        return oL;
       });
       var faltam = [], jaDito = function (col) { return erros.some(function (e) { return e.id === 'prod' && g.nums.indexOf(e.linha) >= 0 && e.msg.indexOf(col + ':') === 0; }); };
       // só linhas na aba Fórmulas (a peça não veio na aba Peças): os dados da peça ficam como estão
@@ -8188,6 +8269,57 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
       if (d.ncm && !ncmExiste(d.ncm)) { erro(erros, 'prod', g._linha, 'NCM ' + d.ncm + ' não está cadastrada (aba NCM).'); ok = false; }
       g.ok = ok;
     });
+    /* ---- códigos dos clientes (aba Códigos dos clientes): a peça que aparece fica com exatamente estes códigos ---- */
+    var codCli = {}, ordemCC = [];
+    (L.codcli || []).forEach(function (l) {
+      if (vazio(l.cod)) return;
+      var k = '#' + txt(l.cod), g = codCli[k];
+      if (!g) { g = codCli[k] = { cod: txt(l.cod), _linha: l._linha, linhas: [], nenhum: 0, ok: true }; ordemCC.push(g); }
+      g.linhas.push(l);
+    });
+    var chaveCC = function (cli, cod) { return semAcento(cli) + '|' + txt(cod).toUpperCase(); };
+    ordemCC.forEach(function (g) {
+      var lista = [], vistos = {};
+      g.linhas.forEach(function (l) {
+        var cli = txt(l.cliente), cod = txt(l.codigo), obs = txt(l.obs);
+        if (/^(nenhum|nenhuma|sem codigos?|-)$/.test(semAcento(cli)) && !cod) { g.nenhum = l._linha; return; }
+        if (!cli && !cod) { if (obs) { erro(erros, 'codcli', l._linha, g.cod + ': falta o cliente e o código no cliente.'); g.ok = false; } return; }
+        if (!cli) { erro(erros, 'codcli', l._linha, g.cod + ': falta o cliente do código ' + cod + '.'); g.ok = false; return; }
+        if (!cod) { erro(erros, 'codcli', l._linha, g.cod + ': falta o código no cliente ' + cli + '.'); g.ok = false; return; }
+        var kk = chaveCC(cli, cod);
+        if (vistos[kk]) { if (txt(vistos[kk].obs) !== obs) { erro(erros, 'codcli', l._linha, g.cod + ': o código ' + cod + ' de ' + cli + ' já está na linha ' + nLinha('codcli', vistos[kk]._linha) + ', com outra observação. Deixe uma linha só.'); g.ok = false; } return; }
+        var x = { cliente: cli, codigo: cod, _linha: l._linha }; if (obs) x.obs = obs;
+        vistos[kk] = x; lista.push(x);
+      });
+      if (g.nenhum && lista.length) { erro(erros, 'codcli', g.nenhum, g.cod + ': tem "nenhum" no Cliente e também códigos. Deixe só os códigos (ou só o "nenhum", para tirar todos).'); g.ok = false; }
+      if (!existe('prod', g.cod)) { erro(erros, 'codcli', g._linha, 'Peça ' + g.cod + ' não existe (cadastre na aba Peças).'); g.ok = false; }
+      g.lista = lista;
+    });
+    // um código de um cliente é de uma peça só (as peças da planilha com a lista nova; as outras como estão)
+    if (ordemCC.length) {
+      var donoCC = {};
+      (emp.produtos || []).forEach(function (p) {
+        if (codCli['#' + p.cod]) return;
+        (p.codClientes || []).forEach(function (x) { if (x && !vazio(x.cliente) && !vazio(x.codigo)) donoCC[chaveCC(x.cliente, x.codigo)] = { cod: p.cod }; });
+      });
+      ordemCC.forEach(function (g) {
+        (g.lista || []).forEach(function (x) {
+          var kk = chaveCC(x.cliente, x.codigo), d0 = donoCC[kk];
+          if (d0 && d0.cod !== g.cod) { erro(erros, 'codcli', x._linha, g.cod + ': o código ' + x.codigo + ' de ' + x.cliente + ' já é da peça ' + d0.cod + (d0.linha ? ' (linha ' + nLinha('codcli', d0.linha) + ')' : '') + '. Um código de cliente é de uma peça só.'); g.ok = false; return; }
+          donoCC[kk] = { cod: g.cod, linha: x._linha };
+        });
+      });
+    }
+    // a lista nova na peça: a linha que já existia (mesmo cliente e código) fica com o número dela
+    function aplicarCodCli(it, cod) {
+      var g = codCli['#' + cod];
+      if (!g || !g.ok) return false;
+      g.feito = true;
+      var nova = g.lista.map(function (x) { var y = { cliente: x.cliente, codigo: x.codigo }; if (x.obs) y.obs = x.obs; return y; });
+      reaproveitarIds(it.codClientes, nova, function (x) { return chaveCC(x.cliente, x.codigo); });
+      it.codClientes = nova;
+      return true;
+    }
     ordemPecas(pecas.filter(function (g) { return g.ok; }), erros).forEach(function (g) {
       var d = g.dados;
       pedido('prod', 'prod', g.cod, g._linha, function (it) {
@@ -8207,6 +8339,7 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
         // etapa no terceiro: em branco na planilha (com a coluna) = na fábrica; sem a coluna (modelo antigo) fica como estava
         (it.itens || []).forEach(function (x) { if (!x) return; if (x._semTerc || x.tipo !== 'SP') delete x.terceiro; delete x._semTerc; });
         if ((it.itens || []).some(function (x) { return x && x.tipo === 'SP' && x.terceiro; }) && !(it.limpeza && it.limpeza.modo === 'terceiro')) { it.limpeza = it.limpeza ? copia(it.limpeza) : { modo: 'nenhuma', pph: '' }; it.limpeza.modo = 'terceiro'; }
+        aplicarCodCli(it, g.cod);
         return it;
       });
     });
@@ -8220,6 +8353,12 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
       pedido('prod', 'prod', pp.cod, pp._linha, function (it) { if (!it) return null; return aplicarPrecosTab(it, it.tipo, pp._linha) ? it : null; });
     });
     soPrecoTab = false;
+    // códigos dos clientes das peças que não vieram nas abas Peças e Composição (já cadastradas)
+    ordemCC.forEach(function (g) {
+      if (!g.ok || g.feito) return;
+      if (!R.existeEm(emp, 'prod', g.cod, D)) { erro(erros, 'codcli', g._linha, naPlanilha.prod['#' + g.cod] ? 'A peça ' + g.cod + ' tem erro na aba Peças ou Composição.' : 'Peça ' + g.cod + ' não existe.'); return; }
+      pedido('codcli', 'prod', g.cod, g._linha, function (it) { if (!it) return null; aplicarCodCli(it, g.cod); return it; });
+    });
 
     /* ---- preços do terceiro ---- */
     var precos = (emp.limpezaTerceiro && emp.limpezaTerceiro.precos) || [], ultPl = {};
@@ -8445,7 +8584,7 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
     for (var k = 1; k <= J; k++) {
       cols.push(['Componente ' + k, 'c' + k + ':mp', 'texto', false, 'O código de uma matéria-prima comprada que entra na receita da fórmula. Passe o mouse no código para ver o nome, a unidade e o custo', null, false, { passo: k, primeiro: true }]);
       cols.push(['Componente ' + k + ': nome', 'c' + k + ':_desc', 'ver', false, 'O nome do componente. A Central preenche; mudar aqui não muda nada', null, false, { passo: k }]);
-      cols.push(['Quantidade ' + k, 'c' + k + ':qtd', 'numero', false, 'Quanto do componente ' + k + ' vai na receita, na unidade dele (aparece ao lado do número)', null, false, { passo: k }]);
+      cols.push(['Quantidade ' + k, 'c' + k + ':qtd', 'qtdUn', false, 'Quanto do componente ' + k + ' vai na receita, na unidade dele (aparece ao lado do número). Com outra unidade, escreva junto (ex.: 500 g, 1,5 kg, 250 mL): a Central converte', null, false, { passo: k }]);
     }
     b.slice(6).forEach(function (c) { cols.push(c.slice()); });
     cols.larga = { K: J };
@@ -8633,9 +8772,17 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
           o[e + 'lHomens'] = brNum(it.homens); o[e + 'lMaquinas'] = brNum(it.maquinas); o[e + 'lRefugo'] = brNum(it.refugo);
           if (it.terceiro) o[e + 'lTerc'] = 'sim';
         } else o[p + 'lQtd'] = un && typeof brNum(it.qtd) === 'number' ? { v: brNum(it.qtd), fmt: formatoUn(un) } : brNum(it.qtd);
-        if (!vazio(it.reapMp)) { o[p + 'lReapMp'] = it.reapMp; o[p + 'lReapQtd'] = brNum(it.reapQtd); }
+        if (!vazio(it.reapMp)) { var rmp = ctx && ctx.mp[it.reapMp], unR = rmp ? U.sigla(rmp.un) : ''; o[p + 'lReapMp'] = it.reapMp; o[p + 'lReapQtd'] = unR && typeof brNum(it.reapQtd) === 'number' ? { v: brNum(it.reapQtd), fmt: formatoUn(unR) } : brNum(it.reapQtd); }
       });
       nova(o);
+    });
+    // uma linha por código de cliente: a peça, o cliente e o código que ele usa (a peça sem código não aparece)
+    if (a.id === 'codcli') (emp.produtos || []).forEach(function (x0) {
+      var x = hojeDe('prod', x0, 'cod');
+      (x.codClientes || []).forEach(function (cc) {
+        if (!cc || (vazio(cc.cliente) && vazio(cc.codigo))) return;
+        nova({ cod: x.cod, _descPeca: x.desc || '', cliente: cc.cliente || '', codigo: cc.codigo || '', obs: cc.obs || '' });
+      });
     });
     if (a.id === 'ncm') (cfg.ncms || []).forEach(function (x) { nova({ cod: x.cod, desc: x.desc || '', ipi: brNum(x.ipi), icms: brNum(x.icms), pis: brNum(x.pis), cofins: brNum(x.cofins) }); });
     if (a.id === 'tab') {
@@ -8689,6 +8836,7 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
     if (t === 'benef') return 'Aceita: valor em R$ ou "não recebe".';
     if (t === 'desconto') return 'Aceita: R$ por mês (ex.: 160) ou % do salário (ex.: 6%).';
     if (t === 'tabPreco') return 'Aceita: valor em R$ ou "sem preço".';
+    if (t === 'qtdUn') return 'Aceita: número (na unidade do item) ou número com a unidade (ex.: 500 g, 1,5 kg, 250 mL).';
     if (t === 'alocacao') return 'Aceita: o código do setor e o %, separados por ponto e vírgula (ex.: INJ 70; MAN 30).';
     if (t === 'numLimpar') return 'Aceita: ' + (u === 'R$/h' ? 'R$ por hora' : 'valor em R$') + ' ou "calcular".';
     if (t === 'lista5') return 'Aceita: até 5 percentuais separados por ponto e vírgula.';
@@ -8714,7 +8862,7 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
     if (c[2] === 'data') return 'dd/mm/aaaa';
     if (c[2] === 'simNao') return 'sim/não';
     if (c[2] === 'excluir') return 'sim';
-    if (c[2] === 'numero' || c[2] === 'inteiro' || c[2] === 'numLimpar') return 'nº';
+    if (c[2] === 'numero' || c[2] === 'inteiro' || c[2] === 'numLimpar' || c[2] === 'qtdUn') return 'nº';
     if (c[2] === 'texto' || c[2] === 'bruto') return 'texto';
     return 'lista';
   }
@@ -8732,6 +8880,19 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
   function chaveExpl(k) { return String(k || '').replace(/^([a-z])\d+:/, '$1:'); }   // 'p3:lQtd' → 'p:lQtd' (Passo k)
   EXPLICA.formula = EXPLICA.formula || {};
   EXPLICA.formula['e:lTerc'] = 'sim = esta etapa é feita no terceiro (ex.: a rebarba num prestador). O custo dela é o preço que o terceiro cobra por peça: o da coluna "Limpeza no terceiro (R$ por peça)" da aba Peças (o histórico fica na aba Preços do terceiro). Peças por hora, preparação, pessoas e máquinas ficam em branco: não há tempo da fábrica. O refugo da etapa continua valendo e encarece o preço e o que veio antes: (acumulado + preço) × refugo ÷ (100 − refugo). Só uma etapa por peça; a Limpeza da peça fica terceiro. Em branco = a etapa é feita na fábrica.';
+  // as quantidades aceitam a unidade escrita junto (500 g, 1,5 kg, 250 mL): a Central converte para a unidade do item
+  EXPLICA.formula['p:lQtd'] = 'Quanto do item vai na peça (na quantidade de formulação). Só o número = na unidade do item (aparece ao lado). Com outra unidade, escreva junto: 500 g, 1,5 kg, 250 mL, 30 cm — a Central converte para a unidade do item (500 g num item em kg = 0,5). Custo do passo = quantidade × custo unitário do item. Na etapa de produção fica em branco.';
+  EXPLICA.formula['p:lReapQtd'] = 'Quanto volta para o estoque, na unidade da matéria-prima reaproveitada (ou escreva com a unidade, ex.: 20 g). Desconta do custo: − quantidade × custo da matéria-prima reaproveitada.';
+  EXPLICA.mistura = EXPLICA.mistura || {};
+  EXPLICA.mistura['c:qtd'] = 'Quanto deste componente vai na receita. Só o número = na unidade dele (aparece ao lado). Com outra unidade, escreva junto: 500 g, 1,5 kg, 250 mL — a Central converte para a unidade do componente. Entra na soma do custo da fórmula.';
+  EXPLICA.mistura.rende = 'Quanto a receita inteira produz, na unidade da fórmula (ex.: 1 L de primer + 1 L de solvente rendem 2 L). Pode escrever com outra unidade da mesma grandeza (ex.: 1800 g numa fórmula em kg). A soma dos componentes é dividida por este número.';
+  EXPLICA.codcli = {
+    cod: 'O código da peça (o da aba Peças). Uma linha por código de cliente: a peça com dois clientes tem duas linhas. Não muda o custo.',
+    _descPeca: 'O nome da peça. A Central preenche; mudar aqui não muda nada.',
+    cliente: 'O nome do cliente (ex.: Sabó, Elring). Escreva sempre igual em todas as peças. "nenhum" (com o código em branco) tira todos os códigos da peça.',
+    codigo: 'O código que este cliente usa para a peça. Na Central, a busca de peças acha a peça por ele. Um código de um cliente é de uma peça só.',
+    obs: 'Opcional: uma anotação sobre o código (ex.: código antigo, desenho do cliente).'
+  };
   if (EXPLICA.peca && EXPLICA.peca.limpezaModo) EXPLICA.peca.limpezaModo += ' Com uma etapa marcada "feita no terceiro" na aba Composição, a limpeza é ela: fica terceiro.';
   // as colunas que a aba cria sozinha: o preço de cada tabela, cada gasto das máquinas, o encargo e o benefício da pessoa
   function explicaDin(aId, t) {
@@ -8874,13 +9035,14 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
   var LEIA_ABAS = {
     grupo: ['grupo', 'A coluna Grupo das matérias-primas e das peças aceita o código ou o nome.'],
     mp: ['matéria-prima', 'Tipo: comprada ou mistura. Ao lado de cada imposto da compra, a coluna do crédito (Crédito de ICMS…): sim = sai do custo; não = fica no custo; cinza = o padrão do regime.'],
-    mistura: ['fórmula', 'O que a fábrica prepara misturando matérias-primas compradas (ex.: adesivo pronto = Chem 11/42 + solvente). A fórmula inteira numa linha: código, descrição, unidade, o setor que fabrica, Componente 1 (com o nome ao lado) e Quantidade 1, Componente 2… (a quantidade na unidade do componente), "A receita rende" e como preparar. O custo sai dos componentes, cada um com os impostos dele. Na aba Composição, a fórmula entra num passo pelo código dela. A fórmula que não estiver aqui fica como está.'],
+    mistura: ['fórmula', 'O que a fábrica prepara misturando matérias-primas compradas (ex.: adesivo pronto = Chem 11/42 + solvente). A fórmula inteira numa linha: código, descrição, unidade, o setor que fabrica, Componente 1 (com o nome ao lado) e Quantidade 1, Componente 2… (a quantidade na unidade do componente; com outra unidade, escreva junto: 500 g, 1,5 kg), "A receita rende" e como preparar. O custo sai dos componentes, cada um com os impostos dele. Na aba Composição, a fórmula entra num passo pelo código dela. A fórmula que não estiver aqui fica como está.'],
     func: ['pessoa ou função', 'Setores: o código e o %, ex.: INJ 70; MAN 30. As últimas colunas são os encargos e os benefícios de cada pessoa (cinza = o padrão da empresa).'],
     setor: ['máquina', 'Repita o código do setor em cada máquina; os dados do setor vão na primeira linha.'],
     processo: ['setor', 'O roteiro: a ordem do setor na fabricação (1, 2, 3…), como fazer e o que é usado nele (Matéria-prima 1 com o nome ao lado, Para que serve 1…). Na composição das peças, cada matéria-prima aparece no setor em que está cadastrada.'],
     molde: ['molde', ''],
     peca: ['peça', 'Os preços de cada tabela (colunas "Preço: …") e o preço da limpeza no terceiro. O custo de fabricação fica ao lado dos preços, para comparar.'],
-    formula: ['peça', 'A composição inteira numa linha: os dados da etapa de produção (Etapa: feita no terceiro, peças por hora, preparação, pessoas, máquinas, refugo) e os passos na ordem da fabricação (Passo 1: item, quantidade e setor; Passo 2…). Ao lado de cada código vem o nome do item (preenchido pela Central), e cada bloco de etapa começa pelo setor daquela etapa na peça. O tipo de cada passo sai do código (matéria-prima, fórmula, peça ou setor). A quantidade mostra a unidade do item; passe o mouse no código para ver também o custo. Para pôr um passo no meio, recorte os passos seguintes e cole uma casa à direita. A peça que não estiver aqui fica com a composição como está.'],
+    formula: ['peça', 'A composição inteira numa linha: os dados da etapa de produção (Etapa: feita no terceiro, peças por hora, preparação, pessoas, máquinas, refugo) e os passos na ordem da fabricação (Passo 1: item, quantidade e setor; Passo 2…). Ao lado de cada código vem o nome do item (preenchido pela Central), e cada bloco de etapa começa pelo setor daquela etapa na peça. O tipo de cada passo sai do código (matéria-prima, fórmula, peça ou setor). A quantidade mostra a unidade do item (para usar outra, escreva junto: 500 g, 1,5 kg, 250 mL); passe o mouse no código para ver também o custo. Para pôr um passo no meio, recorte os passos seguintes e cole uma casa à direita. A peça que não estiver aqui fica com a composição como está.'],
+    codcli: ['código de cliente', 'A peça, o cliente (ex.: Sabó) e o código que ele usa para ela. A peça que aparece aqui fica com exatamente estes códigos (para tirar um, apague a linha; para tirar todos, deixe uma linha com "nenhum" no Cliente). A peça que não aparece fica como está. Um código de um cliente é de uma peça só.'],
     ncm: ['NCM', 'O IPI (por fora) e as exceções de ICMS, PIS e COFINS.'],
     tab: ['tabela de preço', 'Só cadastra a tabela (nome, estado, ativa). Os preços ficam na aba Peças.'],
     terceiro: ['preço do terceiro', 'O histórico dos preços da limpeza no terceiro, com a data de início de cada um.'],
@@ -8984,7 +9146,7 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
       passos: ['Mude o que precisar nas abas ou acrescente linhas. Célula em branco = não muda. Esta planilha tem os cadastros e a configuração como estão hoje.',
         'Na Central: Cadastros › Planilha › Envie a planilha. A tela confere linha por linha e mostra, item por item, o que vai mudar (só o que estiver diferente).',
         'Escolha a data em que as mudanças passam a valer e clique em Importar. Importar a mesma planilha de volta não muda nada.',
-        'Números no padrão brasileiro (1.500,25); datas dd/mm/aaaa. Não mude os títulos da linha 1. Os dados começam na linha 3.',
+        'Números no padrão brasileiro (1.500,25); datas dd/mm/aaaa. Não mude os títulos da linha 1. Os dados começam na linha 3. Quantidades aceitam a unidade escrita junto (500 g, 1,5 kg, 250 mL): a Central converte para a unidade do item.',
         'O que é cada coluna e como ela entra no cálculo: na linha 2 de cada aba (ⓘ, em itálico), na nota do título (passe o mouse) e na aba "Explicação das colunas", logo depois deste Leia-me. Nas colunas de opção (Unidade, Situação, Tipo…), clique na célula e escolha na lista.'],
       fim: ['Não vão na planilha: os acessos (usuários e senhas) e o histórico dos valores antigos (a planilha tem os valores de hoje).',
         'Linha sem as colunas obrigatórias (uma anotação, uma conta) fica de fora: a tela avisa e importa o resto.',
@@ -9424,7 +9586,7 @@ function abaAtual(chave, padrao) { return S.aba[chave] || padrao; }
 function fCampo(rotulo, html, hint, cls) { return '<div class="campo ' + (cls || '') + '">' + (rotulo ? '<label>' + rotulo + '</label>' : '') + html + (hint ? '<div class="hint">' + hint + '</div>' : '') + '</div>'; }
 function fTexto(path, val, o) {
   o = o || {};
-  return '<input class="i' + (o.cls ? ' ' + o.cls : '') + '" type="text" id="' + (o.id || 'b-' + path.replace(/\./g, '-')) + '" data-b="' + path + '"' + (o.alvo ? ' data-alvo="' + o.alvo + '"' : '') + ' value="' + esc(val) + '"' + (o.ro ? ' readonly' : '') + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : '') + (o.rr ? ' data-rr' : '') + ' autocomplete="off">';
+  return '<input class="i' + (o.cls ? ' ' + o.cls : '') + '" type="text" id="' + (o.id || 'b-' + path.replace(/\./g, '-')) + '" data-b="' + path + '"' + (o.alvo ? ' data-alvo="' + o.alvo + '"' : '') + ' value="' + esc(val) + '"' + (o.ro ? ' readonly' : '') + (o.ph ? ' placeholder="' + esc(o.ph) + '"' : '') + (o.rr ? ' data-rr' : '') + (o.lista ? ' list="' + esc(o.lista) + '"' : '') + ' autocomplete="off">';
 }
 function fNum(path, val, o) {
   o = o || {};
@@ -11561,6 +11723,7 @@ cadastroAcoes({
   novoCodigo: function () { return S.draft.cod + '-C'; },
   validar: function (d) {
     if (!String(d.desc || '').trim()) return 'Informe a descrição.';
+    var ccMsg = validarCodClientes(d); if (ccMsg) return ccMsg;
     if (!(d.qf === '' || d.qf == null) && n(d.qf) <= 0) return 'A quantidade de formulação deve ser maior que zero (padrão: 1).';
     if (d.limpeza && d.limpeza.modo === 'interna' && !(n(d.limpeza.pph) > 0)) return 'Limpeza interna: informe quantas peças por hora a limpeza faz (é o que divide o custo da hora do setor).';
     if (d.limpeza && d.limpeza.modo === 'terceiro' && !vazio(d.limpeza.precoTerceiro) && !(n(d.limpeza.precoTerceiro) > 0)) return 'Limpeza no terceiro: o preço por peça precisa ser maior que zero.';
@@ -11571,6 +11734,13 @@ cadastroAcoes({
     if (c.circular) return 'A composição ficou circular: um componente depende deste produto.';
   },
   antesGravar: function (d) {
+    // códigos nos clientes: sem espaço sobrando; a linha toda em branco sai
+    d.codClientes = (d.codClientes || []).map(function (x) {
+      var y = { cliente: String((x && x.cliente) || '').trim(), codigo: String((x && x.codigo) || '').trim() }, ob = String((x && x.obs) || '').trim();
+      if (x && !vazio(x.id)) y.id = x.id;
+      if (ob) y.obs = ob;
+      return y;
+    }).filter(function (y) { return y.cliente || y.codigo || y.obs; });
     (d.itens || []).forEach(function (it) { if (it.tipo !== 'SP') { delete it.tempo; delete it.setup; delete it.terceiro; } else if (it.terceiro !== true) delete it.terceiro; });
     if (!d.molde) delete d.molde;
     if (d.tipo !== 'PA') { delete d.preco; delete d.precos; delete d.ncm; }
@@ -11587,7 +11757,7 @@ cadastroAcoes({
     delete lp.precoTerceiro; delete lp.precoDesde;
   },
   extrasGravar: function (d, ref) { var t = PROD_TERC; PROD_TERC = null; return t ? [{ tipo: 'terceiro', ref: ref, desde: t.desde, campos: { preco: t.valor }, obs: 'Cadastro da peça' }] : []; },
-  aposDuplicar: function (d) { d.desc = d.desc + ' (cópia)'; },
+  aposDuplicar: function (d) { d.desc = d.desc + ' (cópia)'; d.codClientes = []; },
   emUso: function (cod) {
     var u = usoEmFormulas('PROD', cod); if (u) return u;
     var p = (S.emp.producao || []).filter(function (x) { return x.prod === cod; }).length;
@@ -11610,6 +11780,64 @@ function htmlPrecoTerceiroProd(d) {
   return fCampo('Preço do terceiro por peça', fNum('limpeza.precoTerceiro', valor, { ph: '0,00', suf: 'R$' }), atual ? 'Hoje vale ' + fmtR(atual.valor) + ' (desde ' + fmtData(atual.desde) + '). O preço novo vale a partir da data da edição; o anterior fica no histórico.' : 'Quanto o terceiro cobra por peça limpa.') +
     '<div class="hint span2">Histórico e reajuste de várias peças de uma vez: Cadastros › Preços › Limpeza de peças.</div>';
 }
+/* ---- códigos da peça nos clientes: a mesma peça com o código de cada cliente (um na Sabó, outro na Elring…). Opcional;
+   não entra no custo. Ficam na peça (lista codClientes: cliente, código, observação) ---- */
+function txtCodCli(p, tudo, semLimite) {
+  var l = ((p && p.codClientes) || []).filter(function (x) { return x && (!vazio(x.cliente) || !vazio(x.codigo)); });
+  if (tudo) return l.map(function (x) { return (x.cliente || '') + ' ' + (x.codigo || ''); }).join(' ');
+  var m = semLimite ? l.length : 4, t = l.slice(0, m).map(function (x) { return (x.cliente || '?') + ' ' + (x.codigo || '?'); }).join(' · ');
+  return t + (l.length > m ? ' e mais ' + (l.length - m) : '');
+}
+// na lista de peças: cada código inteiro numa linha só (não quebra no meio do "EL-9-100")
+function htmlCodCli(p) {
+  var l = ((p && p.codClientes) || []).filter(function (x) { return x && (!vazio(x.cliente) || !vazio(x.codigo)); });
+  if (!l.length) return '';
+  var h = l.slice(0, 4).map(function (x) { return '<span class="cc-um">' + esc((x.cliente || '?') + ' ' + (x.codigo || '?')) + '</span>'; }).join(' · ');
+  return '<span class="cod-cli" title="Códigos nos clientes">' + h + (l.length > 4 ? ' e mais ' + (l.length - 4) : '') + '</span>';
+}
+function codCliDe(cod) { return txtCodCli(porCod(S.emp.produtos || [], cod), true); }
+function chaveCodCli(cli, cod) { return semAc(cli) + '|' + String(cod == null ? '' : cod).trim().toUpperCase(); }
+function clientesConhecidos(d) {
+  var vistos = {}, l = [];
+  (S.emp.produtos || []).concat(d ? [d] : []).forEach(function (p) {
+    ((p && p.codClientes) || []).forEach(function (x) { var c = String((x && x.cliente) || '').trim(), k = semAc(c); if (c && !vistos[k]) { vistos[k] = 1; l.push(c); } });
+  });
+  return l.sort(function (a, b) { return a.localeCompare(b, 'pt-BR'); });
+}
+// cada linha com cliente e código; o mesmo código do mesmo cliente não fica duas vezes nem em duas peças
+function validarCodClientes(d) {
+  var l = d.codClientes || [], vistos = {}, eu = S.draftInfo && !S.draftInfo.novo ? S.draftInfo.cod : null;
+  for (var i = 0; i < l.length; i++) {
+    var x = l[i] || {}, cli = String(x.cliente || '').trim(), cod = String(x.codigo || '').trim();
+    if (!cli && !cod) return 'Códigos nos clientes, linha ' + (i + 1) + ': falta o cliente e o código (ou apague a linha).';
+    if (!cli) return 'Códigos nos clientes, linha ' + (i + 1) + ': falta o cliente do código ' + cod + '.';
+    if (!cod) return 'Códigos nos clientes, linha ' + (i + 1) + ': falta o código na ' + cli + '.';
+    var k = chaveCodCli(cli, cod);
+    if (vistos[k]) return 'O código ' + cod + ' de ' + cli + ' está duas vezes nesta peça.';
+    vistos[k] = 1;
+    var outra = (S.emp.produtos || []).filter(function (p) { return p.cod !== d.cod && p.cod !== eu && (p.codClientes || []).some(function (y) { return y && chaveCodCli(y.cliente, y.codigo) === k; }); })[0];
+    if (outra) return 'O código ' + cod + ' de ' + cli + ' já é da peça ' + outra.cod + (outra.desc ? ' (' + outra.desc + ')' : '') + '. Um código de cliente é de uma peça só: tire de lá antes.';
+  }
+  return null;
+}
+function htmlCodClientes(d) {
+  var l = d.codClientes || [];
+  var linhas = l.map(function (x, i) {
+    var p = 'codClientes.' + i + '.';
+    return '<tr><td style="min-width:170px">' + fTexto(p + 'cliente', x.cliente || '', { ph: 'Ex.: Sabó', id: 'cc-cli-' + i, lista: 'ccClientes' }) + '</td>' +
+      '<td style="min-width:170px">' + fTexto(p + 'codigo', x.codigo || '', { ph: 'O código que o cliente usa', id: 'cc-cod-' + i, cls: 'cc-cod' }) + '</td>' +
+      '<td style="min-width:200px">' + fTexto(p + 'obs', x.obs || '', { ph: 'Opcional', id: 'cc-obs-' + i }) + '</td>' +
+      '<td class="c"><button class="ico-btn del" data-a="ccDel" data-i="' + i + '" aria-label="Tirar o código do cliente">' + ic('trash') + '</button></td></tr>';
+  }).join('');
+  return '<p class="desc">Quando cada cliente chama esta mesma peça por um código próprio (um na Sabó, outro na Elring), anote aqui. A busca de peças acha a peça por qualquer um deles, e eles saem na ficha e na planilha (aba Códigos dos clientes). Não muda o custo.</p>' +
+    '<datalist id="ccClientes">' + clientesConhecidos(d).map(function (c) { return '<option value="' + esc(c) + '"></option>'; }).join('') + '</datalist>' +
+    '<div class="tbl-scroll"><table data-sem-ordem id="ccTab"><thead><tr><th>Cliente</th><th>Código no cliente</th><th>Observação</th><th></th></tr></thead><tbody>' +
+    (linhas || '<tr><td colspan="4" class="muted">Nenhum código de cliente.</td></tr>') + '</tbody></table></div>' +
+    '<div class="fx-add">' + btn('Código de cliente', 'ccAdd', '', 'btn-ghost btn-sm', 'plus') + '</div>';
+}
+ACOES.ccAdd = function () { var d = S.draft; if (!d) return; d.codClientes = d.codClientes || []; d.codClientes.push({ cliente: '', codigo: '', obs: '' }); marcarSujo(); renderPainel(); var el = document.getElementById('cc-cli-' + (d.codClientes.length - 1)); if (el) el.focus(); };
+ACOES.ccDel = function (el) { var d = S.draft, i = +el.dataset.i; if (!d || !d.codClientes || !d.codClientes[i]) return; d.codClientes.splice(i, 1); marcarSujo(); renderPainel(); };
+ACAO_EDICAO.ccAdd = 1; ACAO_EDICAO.ccDel = 1;
 function txtLimpeza(p) { var m = p.limpeza && p.limpeza.modo; return m === 'interna' ? 'Interna' : m === 'terceiro' ? 'Terceiro' : '—'; }
 // margem bruta por peça: preço médio das tabelas sem os impostos de cada tabela − custo padrão
 function margemPeca(p, c, ctx) {
@@ -11626,15 +11854,15 @@ function badgeMargem(m) {
 function telaProdLista() {
   var e = S.emp, f = S.filtros;
   var usoMp = f.pMp ? usoDaMp(f.pMp) : null;   // filtro por matéria-prima: {peça: como ela entra}
-  var lista = ordenarPor(e.produtos, 'cod').filter(function (p) { return (!f.pTipo || p.tipo === f.pTipo) && (!f.pGrupo || p.grupo === f.pGrupo) && (!f.pSit || (p.situacao || 'ativo') === f.pSit) && (!usoMp || usoMp[p.cod]) && bate(p.cod + ' ' + p.desc + ' ' + (p.notas || ''), f.pBusca); });
+  var lista = ordenarPor(e.produtos, 'cod').filter(function (p) { return (!f.pTipo || p.tipo === f.pTipo) && (!f.pGrupo || p.grupo === f.pGrupo) && (!f.pSit || (p.situacao || 'ativo') === f.pSit) && (!usoMp || usoMp[p.cod]) && bate(p.cod + ' ' + p.desc + ' ' + (p.notas || '') + ' ' + txtCodCli(p, true), f.pBusca); });
   var h = ph('Produtos', 'Peças (produtos acabados), kits e semi-acabados. A composição (matérias-primas, fórmulas, semi-acabados e tempos nos setores) define o custo; molde e limpeza entram por peça.', btn('Incluir semi-acabado', 'novoProd', 'data-tipo="SA"', 'btn-ghost', 'plus') + btn('Incluir produto', 'novoProd', 'data-tipo="PA"', 'btn-accent', 'plus'));
-  h += '<div class="tbl-tools">' + filtroTexto('pBusca', 'Código, descrição ou notas') + filtroSelect('pTipo', 'Tipo', [['PA', 'Produto acabado'], ['SA', 'Semi-acabado']]) + filtroSelect('pGrupo', 'Grupo', e.grupos.map(function (g) { return [g.cod, g.cod + ' — ' + g.desc]; })) + filtroSelect('pMp', 'Matéria-prima', ordenarPor(e.mps, 'cod').map(function (m) { return [m.cod, m.cod + ' — ' + m.desc]; }), 'Todas') + filtroSelect('pSit', 'Situação', [['ativo', 'Ativo'], ['suspenso', 'Suspenso'], ['inativo', 'Inativo']]) + '</div>';
+  h += '<div class="tbl-tools">' + filtroTexto('pBusca', 'Código, descrição, notas ou código do cliente') + filtroSelect('pTipo', 'Tipo', [['PA', 'Produto acabado'], ['SA', 'Semi-acabado']]) + filtroSelect('pGrupo', 'Grupo', e.grupos.map(function (g) { return [g.cod, g.cod + ' — ' + g.desc]; })) + filtroSelect('pMp', 'Matéria-prima', ordenarPor(e.mps, 'cod').map(function (m) { return [m.cod, m.cod + ' — ' + m.desc]; }), 'Todas') + filtroSelect('pSit', 'Situação', [['ativo', 'Ativo'], ['suspenso', 'Suspenso'], ['inativo', 'Inativo']]) + '</div>';
   h += legendaCats();
   h += tabelaBox('', '<table><thead><tr><th>Código</th><th>Descrição</th><th>Tipo</th><th>Molde</th><th>Limpeza</th><th class="r">Custo unitário</th><th>Composição</th><th class="r">Preço médio das tabelas</th><th class="r">Margem</th><th>Situação</th></tr></thead><tbody>' +
     (lista.length ? lista.map(function (p) {
       var c = custoDe(p.cod), m = margemPeca(p, c);
       var sit = c.erro ? badge('custo incompleto', 'b-crit') : c.semFormula ? badge('sem composição', 'b-warn') : p.situacao && p.situacao !== 'ativo' ? badge(p.situacao, 'b-mute') : badge('ativo', 'b-ok');
-      return '<tr class="click" data-a="ir" data-rota="produtos" data-id="' + esc(p.cod) + '" tabindex="0"><td class="cod">' + esc(p.cod) + '</td><td class="pri">' + esc(p.desc) + (p.notas ? ' <span class="nota-ic" title="' + esc(String(p.notas).slice(0, 300)) + '" aria-label="Tem notas">' + ic('nota') + '</span>' : '') + (usoMp ? '<span class="uso-mp">' + esc(usoMp[p.cod]) + '</span>' : '') + '</td><td>' + tipoTag(p.tipo) + '</td><td class="cod">' + esc(p.molde || '—') + '</td><td>' + txtLimpeza(p) + '</td><td class="r"><b>' + (c.erro || c.semFormula ? fmtR(c.total) : orig(fmtR(c.total), od('custo', p.cod, hojeRef()))) + '</b></td><td>' + miniBarra(c.cats, 110) + '</td><td class="r">' + (m ? fmtR(m.preco) : '<span class="muted">—</span>') + '</td><td class="r">' + (m ? fmtP(m.pct, 1) : '<span class="muted">—</span>') + '</td><td>' + sit + '</td></tr>';
+      return '<tr class="click" data-a="ir" data-rota="produtos" data-id="' + esc(p.cod) + '" tabindex="0"><td class="cod">' + esc(p.cod) + '</td><td class="pri">' + esc(p.desc) + (p.notas ? ' <span class="nota-ic" title="' + esc(String(p.notas).slice(0, 300)) + '" aria-label="Tem notas">' + ic('nota') + '</span>' : '') + htmlCodCli(p) + (usoMp ? '<span class="uso-mp">' + esc(usoMp[p.cod]) + '</span>' : '') + '</td><td>' + tipoTag(p.tipo) + '</td><td class="cod">' + esc(p.molde || '—') + '</td><td>' + txtLimpeza(p) + '</td><td class="r"><b>' + (c.erro || c.semFormula ? fmtR(c.total) : orig(fmtR(c.total), od('custo', p.cod, hojeRef()))) + '</b></td><td>' + miniBarra(c.cats, 110) + '</td><td class="r">' + (m ? fmtR(m.preco) : '<span class="muted">—</span>') + '</td><td class="r">' + (m ? fmtP(m.pct, 1) : '<span class="muted">—</span>') + '</td><td>' + sit + '</td></tr>';
     }).join('') : linhaVazia(e.produtos.length, 10, 'Nenhum produto ainda. Clique em Incluir produto.', 'Nenhum produto encontrado.')) + '</tbody></table>', lista.length + ' de ' + e.produtos.length);
   return h;
 }
@@ -12052,11 +12280,11 @@ function telaProdEditor(id) {
   var e = S.emp;
   var d = garantirRascunho('prod', e.produtos, 'cod', id, function () { return { cod: proximoCodigo(e.produtos, 'cod', 'VB-NV-', 3), desc: '', tipo: 'PA', grupo: '', un: 'un', qf: 1, lote: 1000, situacao: 'ativo', itens: [], limpeza: { modo: 'nenhuma', pph: '' } }; });
   if (!d) return naoEncontrado('Produto', 'produtos');
-  d.itens = d.itens || []; d.limpeza = d.limpeza || { modo: 'nenhuma', pph: '' };
+  d.itens = d.itens || []; d.limpeza = d.limpeza || { modo: 'nenhuma', pph: '' }; d.codClientes = d.codClientes || [];
   var novo = S.draftInfo.novo, aba = abaAtual('prod', novo ? 'dados' : 'formula');
   if (['dados', 'precos', 'formula', 'custo', 'uso', 'notas'].concat(novo ? [] : ['hist']).indexOf(aba) < 0) aba = 'dados';
   var c = custoDraftProd();
-  var h = ph(novo ? 'Novo ' + (d.tipo === 'SA' ? 'semi-acabado' : 'produto') : esc(d.cod) + ' — ' + esc(d.desc), [d.tipo === 'SA' ? 'Semi-acabado' : 'Produto acabado', d.grupo ? esc(nomeGrupo(d.grupo)) : '', d.molde ? 'molde ' + esc(d.molde) : ''].filter(Boolean).join(' · '), botoesEdicao('prod'), 'Cadastros › Produtos');
+  var h = ph(novo ? 'Novo ' + (d.tipo === 'SA' ? 'semi-acabado' : 'produto') : esc(d.cod) + ' — ' + esc(d.desc), [d.tipo === 'SA' ? 'Semi-acabado' : 'Produto acabado', d.grupo ? esc(nomeGrupo(d.grupo)) : '', d.molde ? 'molde ' + esc(d.molde) : '', !novo && txtCodCli(d) ? 'nos clientes: ' + esc(txtCodCli(d)) : ''].filter(Boolean).join(' · '), botoesEdicao('prod'), 'Cadastros › Produtos');
   h += faixaEdicao() + '<div class="resumo" id="prevResumo">' + htmlResumoProd(c, d) + '</div>';
   h += abas('prod', [['dados', 'Cadastro'], ['precos', 'Preços e impostos'], ['formula', 'Composição (' + d.itens.length + ')'], ['custo', 'Custo detalhado'], ['uso', 'Onde é usado'], ['notas', 'Notas' + (notasNaTela(d, novo) ? ' •' : '')]].concat(novo ? [] : [['hist', 'Histórico']]), aba, aba === 'dados' ? 'cadastro' : aba === 'precos' ? 'valores' : aba === 'hist' ? 'hist' : '');
   if (!n(d.lote) && c.temSetup) h += alerta('err', 'Peças por preparação (lote) em branco: a preparação está sendo cobrada inteira em cada peça. Informe quantas peças são feitas a cada preparação na aba Dados.');
@@ -12067,6 +12295,7 @@ function telaProdEditor(id) {
       fCampo('Situação', fSelect('situacao', d.situacao || 'ativo', [['ativo', 'Ativo'], ['suspenso', 'Suspenso'], ['inativo', 'Inativo']])) +
       fCampo('Peças por preparação (lote)', fNum('lote', d.lote, { suf: 'peças' }), 'Quantas peças você costuma produzir cada vez que prepara a máquina. O custo da preparação é dividido por esse número: 2 h × R$ 80/h = R$ 160 ÷ 4.000 peças = R$ 0,04 por peça; com 500 peças, R$ 0,32.', 'span2') + fCampo('Quantidade de formulação', fNum('qf', d.qf === '' || d.qf == null ? 1 : d.qf), 'A composição é informada para esta quantidade. Ex.: lote de mistura de 182 kg.') +
       fCampo('Descrição complementar', fTexto('descComp', d.descComp || ''), '', 'span2') + fCampo('Observações', fTexto('obs', d.obs || ''), '', 'span2') + '</div>');
+    h += caixa('Códigos nos clientes', htmlCodClientes(d), (d.codClientes || []).length ? (d.codClientes.length === 1 ? '1 código' : d.codClientes.length + ' códigos') : 'opcional', 'cod-cli-box');
     h += '<div class="grid g2">' + caixa('Molde e limpeza da peça', '<div class="grid g2">' +
       fCampo('Molde', fSelect('molde', d.molde || '', moldes, { vazio: 'Sem molde (kit, montagem ou corte)', rr: true }), 'Custo por peça boa = valor ÷ (vida útil × cavidades), corrigido pelo refugo da injeção.', 'span2') +
       fCampo('Limpeza', fSelect('limpeza.modo', d.limpeza.modo || 'nenhuma', MODOS_LIMPEZA, { rr: true }) + dicaEtapaTerceiro(d)) +
@@ -12341,7 +12570,7 @@ function fichaCompleta(cod, modo) {
     var c = custoDe(p.cod), un = p.un || 'un', unN = unidadeExt(un, 1), own = proprioMolLimp(c), m = margemPeca(p, c);
     var md = p.molde ? porCod(e.moldes || [], p.molde) : null;
     h += '<div class="ficha"><div class="muted td-sub" style="margin-bottom:8px">' + esc(e.razao) + ' · ficha de ' + fmtData(hojeRef()) + '</div>' +
-      '<div class="lista-kv" style="max-width:560px;margin-bottom:14px"><span>Tipo</span><b>' + (p.tipo === 'PA' ? 'Produto acabado' : 'Semi-acabado') + '</b><span>Peças por preparação (lote)</span><b>' + fmtQ(n(p.lote)) + ' ' + esc(unidadeExt(un, n(p.lote))) + '</b><span>Quantidade de formulação</span><b>' + fmtQ(n(p.qf) || 1) + ' ' + esc(unidadeExt(un, n(p.qf) || 1)) + '</b>' +
+      '<div class="lista-kv" style="max-width:560px;margin-bottom:14px"><span>Tipo</span><b>' + (p.tipo === 'PA' ? 'Produto acabado' : 'Semi-acabado') + '</b>' + (txtCodCli(p) ? '<span>Códigos nos clientes</span><b>' + esc(txtCodCli(p, false, true)) + '</b>' : '') + '<span>Peças por preparação (lote)</span><b>' + fmtQ(n(p.lote)) + ' ' + esc(unidadeExt(un, n(p.lote))) + '</b><span>Quantidade de formulação</span><b>' + fmtQ(n(p.qf) || 1) + ' ' + esc(unidadeExt(un, n(p.qf) || 1)) + '</b>' +
       (md ? '<span>Molde</span><b>' + esc(md.cod) + ' · ' + fmtQ(n(md.cavidades)) + ' cavidades</b>' : '') + '<span>Limpeza</span><b>' + txtLimpeza(p) + (p.limpeza && n(p.limpeza.pph) ? ' · ' + fmtQ(n(p.limpeza.pph)) + ' peças/h' : '') + '</b>' +
       '<span>Custo unitário</span><b>' + fmtR(c.total) + '</b>' + (m ? '<span>Preço · líquido · margem</span><b>' + fmtR(m.preco) + ' · ' + fmtR(m.liquido) + ' · ' + fmtP(m.pct, 1) + '</b>' : '') + '</div>';
     var extras = (own.MOL > 0 ? '<tr><td>' + tipoTag('MD') + '</td><td><span class="cod">' + esc(p.molde) + '</span> molde — valor ÷ (vida útil × cavidades)' + (c.molde && c.molde.fatorRefugo > 1.00001 ? ' × refugo da injeção' : '') + '</td><td></td><td class="r">1 injetada</td><td class="r">' + (c.molde ? fmtR(c.molde.porPeca) : '') + '</td><td class="r"><b>' + fmtR(own.MOL) + '</b></td></tr>' : '') +
@@ -13037,7 +13266,7 @@ TELAS['tabela-precos'] = {
   render: function () {
     var e = S.emp, f = S.filtros, pct = M.impostosVenda(e.config, null, null).pct;
     var todas = linhasTabelaPrecos();
-    var l = todas.filter(function (x) { return bate(x.cod + ' ' + x.desc, f.tpBusca) && (!f.tpSit || x.st === f.tpSit) && (!f.tpLimp || x.limpModo === f.tpLimp); });
+    var l = todas.filter(function (x) { return bate(x.cod + ' ' + x.desc + ' ' + codCliDe(x.cod), f.tpBusca) && (!f.tpSit || x.st === f.tpSit) && (!f.tpLimp || x.limpModo === f.tpLimp); });
     var k = f.tpOrdem || 'cod', dir = f.tpDir === 'desc' ? -1 : 1;
     l.sort(function (a, b) { var va = a[k], vb = b[k]; if (va === null && vb === null) return 0; if (va === null) return 1; if (vb === null) return -1; return (typeof va === 'string' ? va.localeCompare(vb, 'pt-BR', { numeric: true }) : va - vb) * dir; });
     S._tp = l;
@@ -13643,7 +13872,7 @@ var CAMPOS_TXT = {
   func: { sb: 'salário', horasTrab: 'horas trabalhadas', horasBase: 'horas base', efic: 'eficiência', situacao: 'situação', he: 'horas extras', vb: 'valores do funcionário', aloc: 'setores em que trabalha', nome: 'nome', cargo: 'cargo', benef: 'benefícios desta pessoa', qtd: 'pessoas nessa função', modo: 'tipo de cadastro' },
   setor: { horasOperacao: 'horas de operação no mês', manual: 'taxa digitada', equipamentos: 'máquinas', despTotal: 'gastos das máquinas', desc: 'nome', ordem: 'ordem no roteiro', processo: 'processo (como fazer)', mps: 'matérias-primas do setor' },
   molde: { valor: 'valor do molde', vida: 'vida útil', cavidades: 'cavidades', setor: 'setor', situacao: 'situação', desc: 'descrição' },
-  prod: { notas: 'notas', obs: 'observações', descComp: 'descrição complementar', preco: 'preço na tabela geral', precos: 'preço nas tabelas', ncm: 'NCM', itens: 'composição', molde: 'molde', limpeza: 'limpeza', lote: 'peças por preparação (lote)', qf: 'quantidade de formulação', situacao: 'situação', desc: 'descrição' },
+  prod: { notas: 'notas', obs: 'observações', descComp: 'descrição complementar', preco: 'preço na tabela geral', precos: 'preço nas tabelas', ncm: 'NCM', itens: 'composição', codClientes: 'códigos nos clientes', molde: 'molde', limpeza: 'limpeza', lote: 'peças por preparação (lote)', qf: 'quantidade de formulação', situacao: 'situação', desc: 'descrição' },
   terceiro: { preco: 'preço da limpeza no terceiro' },
   cfg: { impostosVendaPct: 'outros impostos sobre a venda', fiscal: 'impostos sobre a venda', icmsUF: 'ICMS por estado', ncms: 'NCM', tabelas: 'tabelas de preço', encargos: 'encargos e provisões', taxas: 'regras das taxas hora', gastosEquip: 'gastos dos equipamentos', limpeza: 'setor da limpeza', impostos: 'impostos de entrada', tempos: 'tempos', precisao: 'precisão', dataReferencia: 'data de hoje', beneficios: 'benefícios padrão' }
 };
@@ -13765,7 +13994,7 @@ function htmlUltimoCalculo() {
 TELAS.pecas = {
   render: function () {
     var f = S.filtros, D = dataPecas(), hoje = hojeRef(), todas = linhasPecas(D), k = f.pcOrdem || 'cod', dir = f.pcDir === 'desc' ? -1 : 1;
-    var l = todas.filter(function (x) { return bate(x.cod + ' ' + x.desc, f.pcBusca) && (!f.pcRuins || x.st === 'prejuizo' || x.st === 'baixa'); });
+    var l = todas.filter(function (x) { return bate(x.cod + ' ' + x.desc + ' ' + codCliDe(x.cod), f.pcBusca) && (!f.pcRuins || x.st === 'prejuizo' || x.st === 'baixa'); });
     l.sort(function (a, b) { var va = a[k], vb = b[k]; if (va === null && vb === null) return 0; if (va === null) return 1; if (vb === null) return -1; return (typeof va === 'string' ? va.localeCompare(vb, 'pt-BR', { numeric: true }) : va - vb) * dir; });
     var nPrej = todas.filter(function (x) { return x.st === 'prejuizo'; }).length, nBaixa = todas.filter(function (x) { return x.st === 'baixa'; }).length;
     // a frase: quantas vendem com prejuízo e a pior (o número dela abre a conta da sobra)
@@ -14183,7 +14412,7 @@ function contaConc(x) {
 function htmlLucroPecas(dias, lucroTopo, rotuloHtml, ini, fim, D0) {
   var D = D0 || dadosLucroPecas(dias, lucroTopo), f = S.filtros, k = f.lpOrdem || 'lucro', dir = f.lpDir === 'asc' ? 1 : -1;
   ini = ini || (dias.length ? dias[0].data : hojeRef()); fim = fim || (dias.length ? dias[dias.length - 1].data : hojeRef());
-  var l = D.pecas.filter(function (x) { return bate(x.cod + ' ' + x.desc, f.lpBusca); });
+  var l = D.pecas.filter(function (x) { return bate(x.cod + ' ' + x.desc + ' ' + codCliDe(x.cod), f.lpBusca); });
   l.sort(function (a, b) { var va = a[k], vb = b[k]; if (va === null && vb === null) return 0; if (va === null) return 1; if (vb === null) return -1; return (typeof va === 'string' ? va.localeCompare(vb, 'pt-BR', { numeric: true }) : va - vb) * dir; });
   var esc2 = D.pecas.filter(function (x) { return l.indexOf(x) < 0; });
   // as que mais deram lucro e as piores (todas, se forem poucas)
@@ -15028,9 +15257,9 @@ ROTA_ACESA.mudanca = 'historico';
 function acharMudanca(id) { var l = S.emp.mudancas || []; for (var i = 0; i < l.length; i++) if (l[i] && l[i].id === id) return l[i]; return null; }
 function numMud(id) { var m = /(\d+)$/.exec(String(id || '')); return m ? +m[1] : 0; }
 function depoisDe(a, b) { return String(a.em || '') !== String(b.em || '') ? String(a.em || '') > String(b.em || '') : numMud(a.id) > numMud(b.id); }
-var NOMES_LINHA = { qtd: 'quantidade', tempo: 'tempo', setup: 'tempo de preparação', refugo: 'refugo (%)', ref: 'item', homens: 'pessoas', maquinas: 'máquinas', fatorGGF: 'gastos gerais', pct: '% do tempo', setor: 'setor', reapMp: 'matéria-prima reaproveitada', reapQtd: 'quantidade reaproveitada', tipo: 'tipo da linha', fase: 'fase', valor: 'valor', desc: 'descrição', horasMes: 'horas por mês', vidaAnos: 'vida em anos' };
+var NOMES_LINHA = { qtd: 'quantidade', tempo: 'tempo', setup: 'tempo de preparação', refugo: 'refugo (%)', ref: 'item', homens: 'pessoas', maquinas: 'máquinas', fatorGGF: 'gastos gerais', pct: '% do tempo', setor: 'setor', reapMp: 'matéria-prima reaproveitada', reapQtd: 'quantidade reaproveitada', tipo: 'tipo da linha', fase: 'fase', valor: 'valor', desc: 'descrição', horasMes: 'horas por mês', vidaAnos: 'vida em anos', cliente: 'cliente', codigo: 'código no cliente', obs: 'observação' };
 var TIPO_LINHA_TXT = { MP: 'matéria-prima', SA: 'semi-acabado', PA: 'peça', PS: 'serviço de terceiro', SP: 'etapa de produção' };
-var LISTA_TXT = { mist: 'receita da fórmula', itens: 'composição', equipamentos: 'máquinas', aloc: 'setores em que trabalha', encargos: 'encargos', 'gastosEquip.itens': 'gastos dos equipamentos', ncms: 'NCM', tabelas: 'tabelas de preço' };
+var LISTA_TXT = { mist: 'receita da fórmula', itens: 'composição', codClientes: 'códigos nos clientes', equipamentos: 'máquinas', aloc: 'setores em que trabalha', encargos: 'encargos', 'gastosEquip.itens': 'gastos dos equipamentos', ncms: 'NCM', tabelas: 'tabelas de preço' };
 // o que a mudança escreve, chave a chave: [{k, raiz, antes, valor, lista, linha, campo, op}]
 function toquesMud(ev) {
   var res = [], cs = ev.campos || {}, an = ev.antes || {}, ls = ev.linhas || {};
@@ -15050,6 +15279,7 @@ function nomeImpostoEntrada(i) { var e = ((S.emp.config.impostos || {}).entrada 
 function descLinhaLista(l) {
   if (!l || typeof l !== 'object') return '—';
   if (l.tipo) return (TIPO_LINHA_TXT[l.tipo] || 'item') + ' ' + (l.ref || '') + (l.qtd !== undefined && l.qtd !== '' ? ', quantidade ' + fmtQ(n(l.qtd)) : '');
+  if (l.cliente !== undefined || l.codigo !== undefined) return (l.cliente || 'cliente') + ' ' + (l.codigo || '—') + (l.obs ? ' (' + l.obs + ')' : '');
   if (l.setor) return 'setor ' + l.setor + (l.pct !== undefined ? ' (' + fmt(n(l.pct), 0) + '% do tempo)' : '');
   return l.desc || l.ref || 'linha';
 }
@@ -17216,14 +17446,14 @@ function impPreparar(I) {
   return I._cache;
 }
 function impMarcados(I, P) { return (P.todos.itens || []).filter(function (x) { return !(I.pular || {})[x.k]; }); }
-var NOME_ABA_IMP = { ncm: 'NCM', tab: 'Tabelas de preço', enc: 'Encargos', benef: 'Benefícios', grupo: 'Grupos', producao: 'Produção', mp: 'Matérias-primas', func: 'Funcionários', setor: 'Setores e máquinas', molde: 'Moldes', prod: 'Peças', peca: 'Peças', formula: 'Composição', mistura: 'Fórmulas', processo: 'Processos', terceiro: 'Preços do terceiro', cfg: 'Configuração' };
+var NOME_ABA_IMP = { ncm: 'NCM', tab: 'Tabelas de preço', enc: 'Encargos', benef: 'Benefícios', grupo: 'Grupos', producao: 'Produção', mp: 'Matérias-primas', func: 'Funcionários', setor: 'Setores e máquinas', molde: 'Moldes', prod: 'Peças', peca: 'Peças', formula: 'Composição', codcli: 'Códigos dos clientes', mistura: 'Fórmulas', processo: 'Processos', terceiro: 'Preços do terceiro', cfg: 'Configuração' };
 function nvPrepararImportacao(I) { return impPreparar(I).final; }
 TELAS.importar = {
   render: function () {
     var I = nvImp(), XL = window.XLSX;
     var h = ph('Importar e exportar planilha', 'Todos os dados da ' + esc(S.emp.nome) + ' numa planilha do Excel: baixe com os dados de hoje, mude o que quiser e importe de volta. Código novo é criado; código que já existe só muda no que estiver diferente.', '', 'Cadastros');
     if (!XL) return h + alerta('err', 'A biblioteca de planilhas não carregou. Confira a internet e recarregue a página.');
-    h += '<div class="grid g2"><div>' + caixa('1. Baixe a planilha', '<p class="desc">Uma aba por tipo de cadastro: grupos, matérias-primas, fórmulas, funcionários, setores e máquinas, processos, moldes, peças, composição, NCM, tabelas de preço, preços do terceiro, produção, encargos, benefícios e configuração. Todo campo da tela tem a sua coluna. <b>Com todos os dados</b>: vem preenchida com o que está na Central hoje; mude o que quiser e importe de volta. <b>Modelo em branco</b>: só os títulos e uma linha de exemplo, para começar do zero.</p><div class="inline imp-baixar">' + btn('Baixar com todos os dados', 'impExportar', '', 'btn-accent', 'download') + btn('Baixar modelo em branco', 'impModelo', '', 'btn-ghost', 'file') + '</div>') + '</div><div>' +
+    h += '<div class="grid g2"><div>' + caixa('1. Baixe a planilha', '<p class="desc">Uma aba por tipo de cadastro: grupos, matérias-primas, fórmulas, funcionários, setores e máquinas, processos, moldes, peças, composição, códigos dos clientes, NCM, tabelas de preço, preços do terceiro, produção, encargos, benefícios e configuração. Todo campo da tela tem a sua coluna. <b>Com todos os dados</b>: vem preenchida com o que está na Central hoje; mude o que quiser e importe de volta. <b>Modelo em branco</b>: só os títulos e uma linha de exemplo, para começar do zero.</p><div class="inline imp-baixar">' + btn('Baixar com todos os dados', 'impExportar', '', 'btn-accent', 'download') + btn('Baixar modelo em branco', 'impModelo', '', 'btn-ghost', 'file') + '</div>') + '</div><div>' +
       caixa('2. Envie a planilha preenchida', '<div class="campo"><label for="impArq">Arquivo .xlsx</label><input class="i" type="file" id="impArq" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></div>' + (I.arquivo && !I.antigo ? '<div class="hint hint-fixo">Arquivo lido: <b>' + esc(I.arquivo) + '</b></div>' : '<div class="hint">Nada é gravado antes da conferência e da sua confirmação.</div>')) + '</div></div>';
     h += caixa('Backup no modelo antigo', '<p class="desc">A planilha baixada antes da mudança de modelo (com a aba <b>Peças e fórmulas</b>, uma linha para cada linha da composição) também entra: envie por aqui. O modelo novo continua igual — a Central só lê o antigo e passa os dados para Peças e Composição. ' +
       'O que o modelo antigo não tinha (fórmulas, processos dos setores, o setor que fabrica cada fórmula) fica como está na Central. A conferência é a mesma: nada é gravado antes de você marcar o que entra e confirmar.</p>' +
@@ -17242,7 +17472,7 @@ TELAS.importar = {
       var dicaAntigo = !I.antigo && I.lido.abas.indexOf('prod') >= 0 && gerais.some(function (e) { return /^Faltam as colunas/.test(e.msg); });
       return h + '<div id="impErros">' + (dicaAntigo ? alerta('info', 'Esta planilha está no modelo antigo (aba “Peças e fórmulas”). Se for um backup, envie no campo <b>Backup no modelo antigo</b>, logo acima: ele lê a coluna A como o código mesmo com o título trocado.') : '') + alerta('err', '<b>' + gerais.length + (gerais.length === 1 ? ' problema' : ' problemas') + ' na planilha.</b> Corrija e envie de novo: nada foi gravado.') + tabelaBox('O que corrigir', tabErros(gerais)) + '</div>';
     }
-    var ab = ['grupo', 'setor', 'cfg', 'ncm', 'tab', 'enc', 'benef', 'mp', 'func', 'molde', 'prod', 'terceiro', 'producao'];
+    var ab = ['grupo', 'setor', 'cfg', 'ncm', 'tab', 'enc', 'benef', 'mp', 'func', 'molde', 'prod', 'codcli', 'terceiro', 'producao'];
     var marcados = impMarcados(I, P).filter(function (x) { return x.acao !== 'erro'; });
     h += '<div id="impPrevia">';
     h += tabelaBox('3. Confira o que vai entrar', '<table data-sem-ordem><thead><tr><th>Aba</th><th class="r">Novos</th><th class="r">Alterados</th><th class="r">Excluídos</th><th class="r">Iguais (nada muda)</th></tr></thead><tbody>' +
@@ -18202,6 +18432,8 @@ var MANUAL = [
         ['qf', 'Quantidade de formulação', 'Para quantas unidades você escreveu a composição. Se as quantidades e os tempos são para 1.000 peças, coloque 1000; se são para 1 peça, deixe 1. O custo é dividido por esse número.', '+'],
         ['descComp', 'Descrição complementar', 'Opcional: medidas, material, aplicação.'],
         ['obs', 'Observações', 'Opcional: qualquer anotação sobre a peça.'],
+        ['codClientes.#.cliente', 'Códigos nos clientes: cliente', 'Opcional. Quando um cliente chama esta mesma peça por um código próprio (ex.: Sabó, Elring), escreva o nome dele. Escolha na lista para escrever igual em todas as peças.'],
+        ['codClientes.#.codigo', 'Códigos nos clientes: código', 'O código que esse cliente usa para esta peça. A busca de peças acha a peça por ele, e ele sai na ficha e na planilha (aba Códigos dos clientes). Um código de um cliente é de uma peça só.'],
         ['molde', 'Molde', 'O molde que faz esta peça. O custo dele entra em cada peça.', '+'],
         ['limpeza.modo', 'Limpeza', '<b>Nenhuma</b>: a peça não é limpa. <b>Interna</b>: a equipe da empresa limpa (rebarba). <b>Terceiro</b>: um prestador limpa e cobra por peça. Para a limpeza no terceiro aparecer no passo certo da composição, escolha <b>terceiro R$/pç</b> no tempo da etapa (ex.: REBARBA).'],
         ['limpeza.pph', 'Peças limpas por hora', 'Quantas peças uma pessoa da limpeza limpa em uma hora. Só aparece na limpeza interna.', '+'],
@@ -18427,9 +18659,11 @@ var MANUAL = [
         ['senha', 'Senha provisória', 'Mínimo 6 caracteres. Passe para a pessoa; ela troca no primeiro acesso.', '+']]]],
     atencao: ['Gestor e consulta veem custos, e com eles os salários. Para quem só lança produção, use operador.'] },
   { id: 'importar', rota: 'importar', grupo: 'Cadastros › Planilha', nome: 'Importar e exportar planilha',
-    oque: 'Todos os dados numa planilha do Excel, nos dois sentidos: grupos, matérias-primas, fórmulas, funcionários, setores e máquinas, processos, moldes, peças, composição, NCM, tabelas de preço, preços do terceiro, produção, encargos, benefícios e toda a configuração de Ajustes. Todo campo que dá para preencher na tela tem uma coluna (ou uma linha, na aba Configuração). Baixe com os dados de hoje para conferir ou mudar muita coisa de uma vez, e importe de volta.',
+    oque: 'Todos os dados numa planilha do Excel, nos dois sentidos: grupos, matérias-primas, fórmulas, funcionários, setores e máquinas, processos, moldes, peças, composição, códigos dos clientes, NCM, tabelas de preço, preços do terceiro, produção, encargos, benefícios e toda a configuração de Ajustes. Todo campo que dá para preencher na tela tem uma coluna (ou uma linha, na aba Configuração). Baixe com os dados de hoje para conferir ou mudar muita coisa de uma vez, e importe de volta.',
     passos: ['Clique em <b>Baixar com todos os dados</b> (ou em <b>Baixar modelo em branco</b> para começar do zero). Cada aba do Excel é um tipo de cadastro.', 'Mude ou acrescente o que quiser. Números no padrão brasileiro (1.500,25); datas dd/mm/aaaa. Não mude os títulos da primeira linha.', 'Em <b>Envie a planilha</b>, escolha o arquivo. O sistema confere linha por linha e mostra os problemas.', 'Confira o resumo (novos, alterados, iguais), escolha a data em que as mudanças passam a valer e clique em <b>Importar</b>.'],
     extra: '<p><b>Visual da planilha:</b> uma linha de títulos, com o filtro. Título cinza = coluna obrigatória; título azul-claro = a Central preenche; valores em R$ em azul. A linha 2 de cada aba (ⓘ) explica cada coluna e como ela entra no cálculo, e a aba "Explicação das colunas" junta todas; a importação pula essa linha; nas colunas de opção (Unidade, Situação, Tipo…) clique na célula e escolha na lista. O Leia-me tem a legenda das cores e uma linha por aba. Planilhas antigas (com a 2ª linha de unidades) continuam sendo lidas.</p>' +
+      '<p><b>Unidade nas quantidades:</b> nas abas Composição e Fórmulas, a quantidade pode levar a unidade escrita junto — 500 g, 1,5 kg, 250 mL, 30 cm. A Central converte para a unidade do item (500 g de uma borracha comprada em kg vira 0,5). Só o número continua na unidade do item. Unidade de outra grandeza (mL num item em kg) é recusada na conferência, com a linha.</p>' +
+      '<p><b>Códigos dos clientes:</b> uma linha por código — a peça, o cliente e o código que ele usa (ex.: a mesma junta com um código na Sabó e outro na Elring). A peça que aparece na aba fica com exatamente aqueles códigos; para tirar todos, deixe uma linha com “nenhum” no Cliente. A peça que não aparece fica como está.</p>' +
       '<p><b>Texto cinza:</b> o valor padrão — a pessoa ou a matéria-prima não tem valor próprio e usa o da empresa (horas, eficiência, vales, descontos, encargos do funcionário, o crédito dos impostos pelo regime). Importar de volta igual continua no padrão; outro valor vira valor próprio.</p>' +
       '<p><b>Colunas preenchidas pela Central</b> (título azul-claro): a Central calcula com os dados de hoje — custo da matéria-prima, da peça e de cada linha da composição, custo do funcionário, horas-base e taxa hora dos setores, depreciação das máquinas. Servem para conferir; a importação não lê.</p>' +
       '<p><b>Peças e Composição:</b> a aba Peças tem uma linha por peça, com os preços de cada tabela (colunas “Preço: …”), o preço da limpeza no terceiro e o custo de fabricação ao lado. A aba Composição também tem uma linha por peça: os dados da etapa (Etapa: peças por hora, preparação, pessoas, máquinas, refugo) e os passos na ordem (Passo 1: item, quantidade e setor; Passo 2…). O tipo de cada passo sai do código. Planilhas antigas (aba “Peças e fórmulas”, ou “Fórmulas” com a coluna Código da peça) continuam sendo lidas.</p>' +
