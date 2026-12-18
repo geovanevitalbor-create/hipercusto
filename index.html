@@ -733,6 +733,41 @@ button.cal-dia:hover{border-color:var(--text3)}
 .ra-pt{fill:var(--acc-t)}
 .ra-eu{fill:var(--st-warn);stroke:var(--surf-pop);stroke-width:2}
 
+/* a conta em degraus (cascata) do painel "De onde vem este número" */
+:root{--cq-mais:#e76624;--cq-menos:#338ced}
+html[data-theme="light"]{--cq-mais:#f47230;--cq-menos:#257de0}
+.cq{display:grid;gap:7px;margin:2px 0 14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--inset)}
+.cq-l{display:grid;grid-template-columns:minmax(130px,36%) minmax(0,1fr) auto;align-items:center;gap:12px;font-size:13px}
+.cq-rot{color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cq-pista{position:relative;height:14px}
+.cq-pista i{position:absolute;top:0;bottom:0;border-radius:3px;background:var(--g-neutro2)}
+.cq-mais .cq-pista i{background:var(--cq-mais)}
+.cq-menos .cq-pista i{background:var(--cq-menos)}
+.cq-sub .cq-pista i{background:var(--g-neutro)}
+.cq-tot .cq-pista i{background:var(--text2)}
+.cq-zero{position:absolute;top:-4px;bottom:-4px;width:1px;background:var(--line2)}
+.cq-tot{border-top:1px solid var(--line);padding-top:8px;margin-top:1px}
+.cq-tot .cq-rot{color:var(--text);font-weight:600}
+.cq-v{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;min-width:104px;color:var(--text)}
+@media (max-width:560px){.cq-l{grid-template-columns:minmax(0,1fr) auto;row-gap:3px}.cq-pista{grid-column:1/-1;order:3}}
+.or-como{margin-top:10px;font-size:13px}
+.or-como summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--text3);font-weight:600;list-style:none}
+.or-como summary::-webkit-details-marker{display:none}
+.or-como summary svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2}
+.or-como summary:hover,.or-como[open] summary{color:var(--text2)}
+.or-como .or-oque{margin:8px 0 0}
+.or-neutras{margin-top:12px;padding:10px 12px;border-radius:10px;border:1px dashed var(--line2)}
+.or-neutras-t{font-size:12.5px;font-weight:700;color:var(--text3);margin-bottom:4px}
+.or-neutras ul{margin:0;padding:0 0 0 16px;font-size:12.5px;color:var(--text2)}
+.or-neutras li{margin:3px 0}
+.or-neutras li b{font-weight:600;color:var(--text2)}
+.or-conta .or-mud,.or-neutras .or-mud{font-size:11.5px;color:var(--text3)}
+.or-conta .or-mud:hover,.or-neutras .or-mud:hover{color:var(--acc-t)}
+/* a dica dos gráficos: linhas da conta recuadas e um subtítulo para o impacto nas peças */
+.dica tr.dica-sub td:first-child{padding-left:14px;font-size:12px}
+.dica tr.dica-sub td:last-child{font-weight:500;font-size:12px}
+.dica tr.dica-sec td{padding-top:7px;font-size:11.5px;font-weight:700;color:var(--text3)}
+
 /* número clicável: de onde vem */
 .orig{cursor:pointer;border-radius:3px;text-decoration:underline dotted;text-decoration-color:transparent;text-underline-offset:3px;transition:text-decoration-color .12s,background .12s}
 .orig:hover,.orig:focus-visible{text-decoration-color:currentColor;background:rgba(var(--acc-rgb),.12)}
@@ -1709,6 +1744,196 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
 .cod-cli-box .fbox-dir,.cod-cli-box h2 .dir{font-weight:500}
 .cod-cli-box table td{vertical-align:middle}
 
+</style>
+<style id="cara-nova">
+/* ===================== cara nova (52) =====================
+   Cor com função: o azul da marca mostra onde você está e o que está escolhido; o laranja (Vitalbor) ou o verde
+   (Universal Juntas) é a ação principal: um botão por tela e o botão +. As cores das partes do custo ficam nos dados;
+   vermelho, âmbar e verde só para estados. Superfícies lisas (o vidro fosco pesava no navegador), letra maior. */
+:root{--cta:#F48632;--cta-h:#FF9C52;--cta-ink:#1E1205;--cta-rgb:244,134,50;--faixa:linear-gradient(180deg,#F48632,#5B5FE0)}
+html[data-empresa="vitalbor"]{--acc:#5B5FE0;--acc-rgb:91,95,224;--acc-t:#B4B7FF;--cta:#F48632;--cta-h:#FF9C52;--cta-ink:#1E1205;--cta-rgb:244,134,50;--faixa:linear-gradient(180deg,#F48632,#5B5FE0)}
+html[data-empresa="juntas"]{--acc:#2FA35A;--acc-rgb:47,163,90;--acc-t:#8FE3AE;--cta:#3DBB6C;--cta-h:#55CC81;--cta-ink:#04140A;--cta-rgb:61,187,108;--faixa:linear-gradient(180deg,#55CC81,#1E7F42)}
+html[data-theme="light"][data-empresa="vitalbor"]{--acc:#3D3F93;--acc-rgb:61,63,147;--acc-t:#3D3F93}
+html[data-theme="light"][data-empresa="juntas"]{--acc:#1E7F42;--acc-rgb:30,127,66;--acc-t:#1E7F42;--cta:#2FA35A;--cta-h:#3DBB6C}
+body{font-size:14.5px}
+
+/* fundo e superfícies: sem grade e sem vidro (desfoque em tela grande trava o navegador); a marca d'água fica mais leve */
+html:not([data-theme="light"]) .app{background-image:radial-gradient(ellipse 60% 42% at 55% -8%,rgba(var(--acc-rgb),.13),transparent 70%);background-size:auto}
+html:not([data-theme="light"])[data-empresa] .app::after{opacity:.045}
+html:not([data-theme="light"]) :is(.fbox,.card,.kpi,.chart-box,.tbl-box,.fx-lista,.sel-card,.auth-card,.hm-lista,.cmpx-esc,.man-ind,.tg-det,.tg-card){backdrop-filter:none;-webkit-backdrop-filter:none}
+html:not([data-theme="light"]) :is(.fbox,.chart-box,.tbl-box){background:var(--surf);box-shadow:none;border-color:var(--line)}
+html:not([data-theme="light"]) .nav{background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none}
+@media (min-width:761px){html:not([data-theme="light"]) .side-nav{background:var(--surf);backdrop-filter:none;-webkit-backdrop-filter:none}}
+
+/* barra de cima: a troca de empresa como antes, à esquerda; o período no meio; avisos, ajuda, tema e conta à direita */
+@media (min-width:761px){.nav-brand,.nav .nav-sep{display:none}#navPer{margin-left:auto}#navPend{margin-left:auto}#navPend:empty{margin-right:-18px}.per-glob{gap:14px}}
+.nav{gap:8px 18px}
+.per-glob .seg,html:not([data-theme="light"]) .per-glob .seg{background:transparent;border:none;padding:0;gap:0;box-shadow:none}
+.per-glob .seg button{background:transparent!important;box-shadow:none!important;color:var(--text3);border-radius:8px;padding:7px 10px 8px;font:600 13.5px var(--f);position:relative;min-height:36px}
+.per-glob .seg button:hover{color:var(--text);background:var(--hover)!important}
+.per-glob .seg button.on{color:var(--text)}
+.per-glob .seg button.on::after{content:'';position:absolute;left:10px;right:10px;bottom:0;height:2px;border-radius:2px;background:var(--acc)}
+.per-nav,html:not([data-theme="light"]) .per-nav{background:transparent;border:none;padding:0;gap:0;box-shadow:none}
+.per-nav .ico-btn{border:none;background:transparent;border-radius:999px;width:32px;height:32px}
+.per-nav .ico-btn:hover{background:var(--hover)}
+.per-rot{font:650 14.5px var(--f);min-width:130px;letter-spacing:-.1px}
+.per-rot small{font-size:11.5px}
+
+/* botões: principal (a ação da tela), secundário (contorno), perigo (só o texto vermelho até passar o mouse) */
+.btn{min-height:38px;padding:0 16px;border-radius:10px;font:600 13.5px/1.2 var(--f);gap:8px;letter-spacing:0}
+.btn svg{width:16px;height:16px}
+.btn-sm{min-height:34px;padding:0 13px;font-size:13px}
+.btn-xs{min-height:30px;padding:0 10px;font-size:12.5px;border-radius:8px}
+.btn-accent{background:var(--cta);color:var(--cta-ink);border-color:transparent;box-shadow:none}
+.btn-accent:hover{background:var(--cta-h);filter:none;box-shadow:0 6px 18px rgba(var(--cta-rgb),.28)}
+.btn-ghost,html:not([data-theme="light"]) .btn-ghost{background:transparent;color:var(--text);border-color:var(--line2)}
+.btn-ghost:hover{background:var(--hover);border-color:var(--text3);color:var(--text)}
+.btn-danger{background:transparent;color:var(--crit-t);border-color:rgba(208,59,59,.35)}
+.btn-danger:hover{background:rgba(208,59,59,.12)}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.ico-btn{border-radius:9px;width:34px;height:34px}
+.ico-btn svg{width:16px;height:16px}
+.nav-sino{min-height:38px;border-radius:999px}
+/* seletores (Margem % | R$, Gráfico | Tabela…): trilho fino, o escolhido em azul claro, sem bloco cheio */
+.seg,html:not([data-theme="light"]) .seg{background:transparent;border:1px solid var(--line2);border-radius:10px;padding:3px;gap:2px}
+.seg button{background:transparent;color:var(--text2);font:600 13px var(--f);border-radius:7px;padding:5px 12px;min-height:30px;box-shadow:none}
+.seg button:hover{color:var(--text);background:var(--hover)}
+.seg button.on{background:rgba(var(--acc-rgb),.2);color:var(--text);box-shadow:inset 0 0 0 1px rgba(var(--acc-rgb),.5)}
+.tab{font-size:11.5px;letter-spacing:.6px;padding:12px 15px}
+.tab.on{color:var(--text);box-shadow:inset 0 -2px 0 var(--acc)}
+
+/* letra: rótulos pequenos maiores (eram 9,5 a 10,5 px) */
+.kpi-lbl{font-size:10.5px;letter-spacing:.7px}
+.kpi-val{font-size:28px}
+.kpi-sub{font-size:12.5px}
+th{font-size:10.5px;letter-spacing:.6px;padding:10px 12px}
+td{font-size:13.5px;padding:10px 12px}
+label{font-size:11px;letter-spacing:.6px}
+.fbox h2,.tbl-box h3,.chart-box h3{font-size:11.5px;letter-spacing:.8px}
+.i{min-height:40px;font-size:14px;border-radius:9px}
+.ph h1{font-size:30px}
+.man-frase{font-size:30px}
+.sub,.ph .sub,.cb-sub,.hint{font-size:13px}
+
+/* menu lateral: o item da tela atual com a faixa da marca */
+@media (min-width:761px){
+  .sn-top,.sn-grp,.sn-ajuda{font:600 13.5px var(--f);min-height:40px}
+  .sn-item{font:500 13.5px var(--f);min-height:36px}
+  .sn-item.on{background:rgba(var(--acc-rgb),.16);color:var(--text);border-left-color:transparent;position:relative;font-weight:600}
+  .sn-item.on::before{content:'';position:absolute;left:-9px;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--faixa)}
+  .sn-top.on::before,.sn-grp.on::before,.sn-ajuda.on::before{background:var(--faixa);width:3px}
+  .sn-top.on{background:rgba(var(--acc-rgb),.16);color:var(--text)}
+  .sn-sgrp{font:650 13px var(--f);min-height:34px}
+}
+
+/* gráficos: dica com o valor em destaque e a marca da série em traço; o menu "⋯" */
+.dica{font-size:13px}
+.dica-t{font-size:13.5px}
+.dica table{font-size:13px}
+.dica td:last-child{font-weight:650;color:var(--text)}
+.dica i{width:12px;height:3px;border-radius:2px;vertical-align:3px}
+.g-ferrs{display:none}
+.g-mais{position:relative}
+.g-mais>summary{list-style:none;cursor:pointer}
+.g-mais>summary::-webkit-details-marker{display:none}
+.g-mais[open]>summary{background:var(--hover2);color:var(--text);border-color:var(--text3)}
+.g-mais-pop{position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:220px;padding:6px;border-radius:12px;background:var(--surf-pop);border:1px solid var(--line2);box-shadow:var(--sombra)}
+.g-mais-t{font-size:11.5px;font-weight:650;color:var(--text3);padding:6px 10px 4px}
+.g-mais-sep{height:1px;background:var(--line);margin:6px 4px}
+.g-mais-op{display:flex;align-items:center;gap:9px;width:100%;padding:9px 10px;border:none;border-radius:8px;background:transparent;color:var(--text);font:550 13px var(--f);text-align:left;cursor:pointer;text-decoration:none;min-height:auto}
+.g-mais-op:hover{background:var(--hover)}
+.g-mais-op.on{color:var(--acc-t)}
+.g-mais-op.on::after{content:'';margin-left:auto;width:7px;height:7px;border-radius:50%;background:currentColor}
+.g-mais-op svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Peças: os cartões clicáveis */
+.pc-kpis .kpi.click{cursor:pointer}
+
+/* botão + flutuante */
+.fab{position:fixed;right:max(24px, env(safe-area-inset-right,0px));bottom:max(24px, env(safe-area-inset-bottom,0px));z-index:450;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.fab-btn{width:58px;height:58px;border-radius:50%;border:none;background:var(--cta);color:var(--cta-ink);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 10px 28px rgba(var(--cta-rgb),.38),0 2px 6px rgba(0,0,0,.35);transition:transform .18s,background .12s}
+.fab-btn:hover{background:var(--cta-h);transform:translateY(-1px)}
+.fab-btn:focus-visible{outline:3px solid var(--acc-t);outline-offset:3px}
+.fab-btn svg{width:26px;height:26px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round;transition:transform .2s}
+.fab.aberto .fab-btn svg{transform:rotate(45deg)}
+.fab-pop{width:min(370px,calc(100vw - 32px));max-height:min(72vh,580px);overflow:auto;padding:10px;border-radius:16px;background:var(--surf-pop);border:1px solid var(--line2);box-shadow:var(--sombra);animation:fabIn .16s ease-out both}
+@keyframes fabIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.fab-busca{display:flex;align-items:center;gap:8px;padding:0 12px;border:1px solid var(--line2);border-radius:11px;background:var(--inset)}
+.fab-busca:focus-within{border-color:var(--acc);box-shadow:0 0 0 3px rgba(var(--acc-rgb),.18)}
+.fab-busca svg{width:17px;height:17px;stroke:var(--text3);fill:none;stroke-width:2;flex-shrink:0}
+.fab-busca input{flex:1;min-width:0;border:none;background:transparent;color:var(--text);font:500 15px var(--f);padding:11px 0;outline:none}
+.fab-res{display:flex;flex-direction:column;gap:2px;margin:6px 0 2px}
+.fab-res:empty{display:none}
+.fab-it{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 10px;border:none;border-radius:10px;background:transparent;text-align:left;cursor:pointer;color:var(--text);font:inherit}
+.fab-it:hover,.fab-it.sel{background:rgba(var(--acc-rgb),.16)}
+.fab-it b{font:650 13.5px var(--f);white-space:nowrap}
+.fab-it span{font-size:12.5px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fab-it em{font-style:normal;font-size:11.5px;color:var(--text3);white-space:nowrap}
+.fab-nada{font-size:13px;color:var(--text3);padding:10px}
+.fab-sec{font-size:11.5px;font-weight:650;color:var(--text3);padding:12px 10px 4px}
+.fab-op{display:flex;align-items:center;gap:12px;width:100%;padding:8px 10px;border:none;border-radius:10px;background:transparent;color:var(--text);font:600 14px var(--f);cursor:pointer;text-align:left}
+.fab-op:hover{background:var(--hover)}
+.fab-op i{display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;background:rgba(var(--cta-rgb),.15);color:var(--cta);flex-shrink:0}
+.fab-op i svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.toasts{bottom:max(98px, env(safe-area-inset-bottom,0px))}
+@media (max-width:760px){.fab{bottom:calc(78px + env(safe-area-inset-bottom,0px));right:14px}.fab-btn{width:52px;height:52px}.toasts{bottom:calc(144px + env(safe-area-inset-bottom,0px))}}
+@media print{.fab{display:none}}
+@media (prefers-reduced-motion:reduce){.fab-pop{animation:none}.fab-btn,.fab-btn svg{transition:none}}
+@media (max-width:560px){.kpi-val{font-size:22px}.kpi-val.longo{font-size:19px}}
+.seg-per button{padding:5px 10px}
+:root{--g-nav:rgba(233,236,241,.05);--g-alca:#e9ecf1}
+html[data-theme="light"]{--g-nav:rgba(22,26,34,.055);--g-alca:#ffffff}
+.g-janela{display:flex;justify-content:space-between;align-items:baseline;gap:6px 14px;flex-wrap:wrap;margin-top:4px;font-size:12px;color:var(--text3)}
+.g-janela b{font-weight:650;color:var(--text2);font-variant-numeric:tabular-nums}
+/* o botão +, no estilo do sistema de RH: ações rápidas em blocos; "Ir para" em duas colunas com ícone, contagem e seta; a dúvida em destaque */
+.fab-pop{width:min(640px,calc(100vw - 32px));max-height:min(84vh,800px);overflow:auto;padding:18px 16px 16px;border-radius:18px;background:linear-gradient(180deg,rgba(var(--acc-rgb),.07),rgba(var(--acc-rgb),.015) 45%),var(--surf-pop)}
+.fab-pop[hidden]{display:none}
+.fab-tit{font:700 11.5px var(--f);letter-spacing:.09em;text-transform:uppercase;color:var(--text3);margin:0 4px 10px}
+.fab-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px;margin-bottom:20px}
+.fab-tile{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:94px;padding:12px 6px 10px;border-radius:14px;border:1px solid var(--line);background:rgba(var(--acc-rgb),.05);color:var(--text);font:600 12.5px/1.25 var(--f);text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.fab-tile i{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:rgba(var(--acc-rgb),.2);color:var(--acc-t);flex-shrink:0}
+.fab-tile i svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fab-tile.prim i{background:var(--cta);color:var(--cta-ink)}
+.fab-tile:hover,.fab-tile:focus-visible{border-color:rgba(var(--acc-rgb),.8);background:rgba(var(--acc-rgb),.12);outline:none}
+.fab-cols{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:start}
+.fab-col{min-width:0}
+.fab-grp{font-size:12px;font-weight:600;color:var(--text3);padding:14px 10px 4px}
+.fab-tela{display:flex;align-items:center;gap:12px;width:100%;min-height:38px;padding:7px 10px;border:none;border-radius:10px;background:transparent;color:var(--text);font:600 14px var(--f);text-align:left;cursor:pointer}
+.fab-tela>svg{width:18px;height:18px;stroke:var(--text2);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.fab-tela>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fab-tela:hover{background:var(--hover)}
+.fab-tela:focus-visible{outline:2px solid var(--acc-t);outline-offset:-2px}
+.fab-tela.on{background:rgba(var(--acc-rgb),.2)}
+.fab-tela.on>svg,.fab-tela.dentro>svg{stroke:var(--acc-t)}
+.fab-tela.dentro{color:var(--acc-t)}
+.fab-seta{display:flex;flex-shrink:0}
+.fab-seta svg{width:16px;height:16px;stroke:var(--text3);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fab-tela:hover .fab-seta svg{stroke:var(--text)}
+.fab-cnt{min-width:22px;height:22px;padding:0 7px;border-radius:11px;background:rgb(250,178,25);color:#1E1205;font:700 11.5px/22px var(--f);text-align:center;flex-shrink:0}
+.fab-cnt.crit{background:rgb(208,59,59);color:#fff}
+.fab-ajuda{display:flex;align-items:center;gap:12px;width:100%;margin-top:16px;padding:14px;border:none;border-radius:16px;background:linear-gradient(120deg,rgba(var(--acc-rgb),.92),rgba(var(--acc-rgb),.55));color:#fff;text-align:left;cursor:pointer;box-shadow:0 12px 26px rgba(var(--acc-rgb),.28);transition:filter .15s}
+.fab-ajuda i{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:11px;background:var(--cta);color:var(--cta-ink);flex-shrink:0}
+.fab-ajuda i svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fab-ajuda span{flex:1;min-width:0}
+.fab-ajuda b{display:block;font:700 15px var(--f)}
+.fab-ajuda small{display:block;font-size:12.5px;opacity:.9;margin-top:2px;line-height:1.35}
+.fab-ajuda>svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.fab-ajuda:hover{filter:brightness(1.08)}
+.fab-ajuda:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.fab-topo{display:flex;align-items:center;gap:8px;margin:-6px 0 6px}
+.fab-volta{display:inline-flex;align-items:center;gap:6px;border:none;background:transparent;color:var(--text2);font:600 13px var(--f);padding:6px 10px 6px 6px;border-radius:8px;cursor:pointer}
+.fab-volta:hover{background:var(--hover);color:var(--text)}
+.fab-volta svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fab-caminho{font-size:12px;color:var(--text3)}
+.fab-sub-t{display:flex;align-items:center;gap:10px;font:700 16px var(--f);color:var(--text);padding:4px 10px 10px}
+.fab-sub-t svg{width:20px;height:20px;stroke:var(--acc-t);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fab-lista{display:grid;grid-template-columns:1fr 1fr;gap:2px 16px}
+.fab-res{display:flex;flex-direction:column;gap:2px;margin-top:8px}
+.fab-res .fab-sec{font-size:12px;font-weight:600;color:var(--text3);padding:10px 10px 4px}
+.fab-res .fab-sec:first-child{padding-top:2px}
+.fab-nada{line-height:1.45}
+@media (max-width:760px){.fab-pop{max-height:calc(100vh - 170px);padding:14px 12px}.fab-cols,.fab-lista{grid-template-columns:1fr}.fab-tiles{grid-template-columns:repeat(3,1fr)}}
+.panel{padding-bottom:120px}
 </style>
 </head>
 <body style="margin:0">
@@ -4414,7 +4639,21 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
 
   // [{ev, seq, pos}] dos eventos que valem: criar/alterar de um cadastro, sem cancelamento, em (desde, em, seq).
   // opts.sem: ids deixados de fora; opts.extras: eventos a mais, numerados depois de todos os do registro
+  // guardada por lista de mudanças (o registro só cresce: mesma lista, mesmo tamanho e mesmo último evento = mesma resposta).
+  // Quem chama só lê: nunca reordena a lista nem mexe nos itens dela
+  var memoEf = typeof WeakMap === 'function' ? new WeakMap() : null;
   function efetivosNum(emp, opts) {
+    var l = emp && Array.isArray(emp.mudancas) ? emp.mudancas : null, chave = null, m, r;
+    if (memoEf && l && !(opts && Array.isArray(opts.extras) && opts.extras.length)) {
+      chave = l.length + '|' + (l.length && l[l.length - 1] ? txt(l[l.length - 1].id) : '') + '|' + ((opts && opts.sem) || []).join(',');
+      m = memoEf.get(l);
+      if (m && m.chave === chave) return m.res;
+    }
+    r = efetivosNumCalc(emp, opts);
+    if (chave !== null) memoEf.set(l, { chave: chave, res: r });
+    return r;
+  }
+  function efetivosNumCalc(emp, opts) {
     opts = opts || {};
     var fora = {}, todos = [], cancelados = {}, max = maiorSeq(emp);
     (opts.sem || []).forEach(function (id) { fora['#' + id] = true; });
@@ -4505,6 +4744,14 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
   function itemEm(emp, tipo, ref, D, opts) {
     return montar(tipo, ref, doItem(efetivosNum(emp, opts), tipo, ref), D, opts && opts.avisos);
   }
+  // as mudanças que valem separadas por item ('tipo|ref'), na mesma ordem: para refazer muitos itens sem filtrar a lista toda
+  function gruposEfetivos(emp, opts) {
+    var g = {};
+    efetivosNum(emp, opts).forEach(function (w) { var k = w.ev.tipo + '|' + w.ev.ref; (g[k] = g[k] || []).push(w); });
+    return g;
+  }
+  // o mesmo que itemEm, com os grupos já separados
+  function itemDosGrupos(grupos, tipo, ref, D, avisos) { return montar(tipo, ref, grupos[tipo + '|' + ref] || [], D, avisos); }
 
   // o item como a criação em vigor o fez, para criá-lo de novo noutra data ou com outro código: as linhas com os números
   // de sempre (as mudanças seguintes acham a linha); os campos sem data com o valor de hoje (a criação nova é a gravada
@@ -5017,7 +5264,7 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
   return {
     TIPOS: TIPOS, COLECAO: COLECAO, CHAVE: CHAVE, LISTAS: LISTAS, PREFIXO: PREFIXO, SEM_DATA: SEM_DATA, IGNORAR: IGNORAR,
     folhas: folhas, garantirIds: garantirIds, novoIdLinha: novoIdLinha, diferenca: diferenca,
-    adicionar: adicionar, cancelar: cancelar, efetivos: efetivos, itemEm: itemEm, estadoEm: estadoEm,
+    adicionar: adicionar, cancelar: cancelar, efetivos: efetivos, itemEm: itemEm, estadoEm: estadoEm, gruposEfetivos: gruposEfetivos, itemDosGrupos: itemDosGrupos,
     materializar: materializar, migrar: migrar,
     criacao: criacao, itemDaCriacao: itemDaCriacao, existeEm: existeEm, statusEvento: statusEvento, historicoCampo: historicoCampo, mudancasDoItem: mudancasDoItem,
     ultimaMudanca: ultimaMudanca, programadas: programadas, jaUsado: jaUsado, citadoresTodos: citadoresTodos, referenciasDoItem: referenciasDoItem, janelas: janelas, registrarProducao: registrarProducao,
@@ -5161,6 +5408,8 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
 
     // o estado em k a partir do estado em j (j < k): só os itens com mudança em (j, k] são refeitos; os outros são os
     // mesmos objetos do trecho j — por isso o estado de um trecho é só para ler
+    var gruposEf = null;
+    function grupos() { if (!gruposEf) gruposEf = R.gruposEfetivos(vista, o); return gruposEf; }
     function avancar(estJ, j, k) {
       var est = copiaRasa(estJ), mexidos = {}, cfg = false, mes = k.slice(0, 7), i, ev;
       for (i = ultimoAte(desdes, j) + 1; i < ef.length && desdes[i] <= k; i++) {
@@ -5169,7 +5418,7 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
         else if (tem(R.COLECAO, ev.tipo)) (mexidos[ev.tipo] = mexidos[ev.tipo] || {})['#' + ev.ref] = ev.ref;
       }
       if (cfg) {
-        est.config = R.itemEm(vista, 'cfg', 'config', k, o);
+        est.config = R.itemDosGrupos(grupos(), 'cfg', 'config', k, o.avisos);
         if (est.config) est.config.mesReferencia = mes;
       } else if (est.config && est.config.mesReferencia !== mes) {
         est.config = copiaRasa(est.config);
@@ -5177,7 +5426,7 @@ html[data-theme="light"] .tg .tg-det{background:var(--surf)}
       }
       Object.keys(mexidos).forEach(function (tipo) {
         var col = R.COLECAO[tipo], lista = est[col].slice();
-        Object.keys(mexidos[tipo]).forEach(function (x) { var ref = mexidos[tipo][x]; recolocar(lista, tipo, ref, R.itemEm(vista, tipo, ref, k, o)); });
+        Object.keys(mexidos[tipo]).forEach(function (x) { var ref = mexidos[tipo][x]; recolocar(lista, tipo, ref, R.itemDosGrupos(grupos(), tipo, ref, k, o.avisos)); });
         est[col] = lista;
       });
       return est;
@@ -9341,6 +9590,7 @@ var IC = {
   sol: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   lua: '<path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/>',
   trilho: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/>',
+  tres: '<circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/>',
   mais: '<rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
   fabrica: '<path d="M3 21V10l6 4V10l6 4V6l6-3v18z"/><path d="M7 17h2M12 17h2M17 17h2"/>'
 };
@@ -9901,10 +10151,210 @@ function htmlBarraCel() {
   var h = BARRA_CEL.filter(function (x) { return podeRota(x[0]); }).map(function (x) { var on = aceso(x[0]); if (on) algum = true; return '<button class="bc-item' + (on ? ' on' : '') + '" data-a="ir" data-rota="' + x[0] + '"' + (on ? ' aria-current="page"' : '') + '>' + ic(x[2]) + '<span>' + x[1] + '</span></button>'; }).join('');
   return h + '<button class="bc-item' + (algum ? '' : ' on') + '" data-a="abrirNav" aria-label="Mais telas: produção, cadastros e ajustes">' + ic('mais') + '<span>Mais</span></button>';
 }
-function fecharGrupos() { if (window.innerWidth > 760) return false;   // no computador os grupos abrem no lugar e ficam como a pessoa deixou
+function fecharGrupos() { if (window.innerWidth > 760) return false;   // no computador os grupos abrem no lugar, um por vez (grupoNav)
   var mudou = false; Object.keys(S.ui.grupos).forEach(function (g) { if (S.ui.grupos[g]) mudou = true; S.ui.grupos[g] = false; }); $$('#side .sn-sec.aberto').forEach(function (x) { x.classList.remove('aberto'); var b = x.querySelector('.sn-grp'); if (b) b.setAttribute('aria-expanded', 'false'); }); return mudou; }
 // clicar fora do menu suspenso do trilho fecha o menu
 document.addEventListener('click', function (ev) { if (!ev.target.closest || ev.target.closest('#side .sn-sec')) return; if ($('#side .sn-sec.aberto')) fecharGrupos(); }, true);
+/* ---------------- botão + (atalhos): abrir um cadastro pela busca, lançar, incluir, importar ----------------
+   Fica no canto de baixo, à direita, em todas as telas. Só mostra o que o usuário pode fazer na empresa */
+function atalhosFab() {
+  var l = [];
+  if (podeRota('producao-dia')) l.push({ a: 'fabIr', rota: 'producao-dia', ic: 'fabrica', t: 'Lançar a produção do dia', curto: 'Lançar produção' });
+  if (pode('produtos', 'incluir')) l.push({ a: 'fabNovaPeca', ic: 'tag', t: 'Nova peça', curto: 'Nova peça' });
+  if (pode('mps', 'incluir')) l.push({ a: 'fabIr', rota: 'mps', id: '__novo', ic: 'box', t: 'Nova matéria-prima', curto: 'Nova matéria‑prima' });
+  if (pode('moldes', 'incluir')) l.push({ a: 'fabIr', rota: 'moldes', id: '__novo', ic: 'molde', t: 'Novo molde', curto: 'Novo molde' });
+  if (podeRota('importar')) l.push({ a: 'fabIr', rota: 'importar', ic: 'file', t: 'Importar ou exportar planilha', curto: 'Importar planilha' });
+  return l;
+}
+function htmlFab() {
+  if (!S.usuario || S.fase !== 'app') return '';
+  return '<div class="fab" id="fab"><div class="fab-pop" id="fabPop" role="dialog" aria-label="Atalhos" hidden></div>' +
+    '<button class="fab-btn" data-a="fabAbrir" aria-expanded="false" aria-controls="fabPop" aria-label="Atalhos: lançar, incluir, buscar e ir para qualquer tela" title="Atalhos e todas as telas">' + ic('plus') + '</button></div>';
+}
+function fabAberto() { var f = $('#fab'); return !!(f && f.classList.contains('aberto')); }
+function fecharFab() {
+  var f = $('#fab'); if (!f || !f.classList.contains('aberto')) return;
+  f.classList.remove('aberto'); var p = $('#fabPop'); if (p) { p.hidden = true; p.innerHTML = ''; }
+  var b = f.querySelector('.fab-btn'); if (b) b.setAttribute('aria-expanded', 'false');
+}
+// a busca: peças, matérias-primas, fórmulas e moldes pelo código ou pelo nome (o código que começa igual vem primeiro)
+function buscaFab(txt) {
+  var q = semAc(txt), r = [];
+  if (!q) return r;
+  var junta = function (lista, tipo, rota, campo) {
+    if (!podeRota(rota)) return;
+    (lista || []).forEach(function (x) {
+      var c = semAc(x[campo]), d = semAc(x.desc || x.nome || ''), p = c.indexOf(q) === 0 ? 0 : c.indexOf(q) >= 0 ? 1 : (c + ' ' + d).indexOf(q) >= 0 ? 2 : -1;
+      if (p >= 0) r.push({ p: p, cod: x[campo], desc: x.desc || x.nome || '', tipo: tipo, rota: rota });
+    });
+  };
+  junta(S.emp.produtos, 'Peça', 'produtos', 'cod');
+  junta((S.emp.mps || []).filter(function (m) { return !M.ehMistura(m); }), 'Matéria-prima', 'mps', 'cod');
+  junta((S.emp.mps || []).filter(function (m) { return M.ehMistura(m); }), 'Fórmula', 'formulas', 'cod');
+  junta(S.emp.moldes, 'Molde', 'moldes', 'cod');
+  return r.sort(function (a, b) { return a.p - b.p || String(a.cod).localeCompare(String(b.cod), 'pt-BR', { numeric: true }); }).slice(0, 8);
+}
+// ícones que faltavam para as telas do botão +
+(function () {
+  var novos = {
+    users: '<path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>',
+    camadas: '<path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/>',
+    pct: '<path d="M19 5L5 19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/>',
+    mapa: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0116 0z"/><circle cx="12" cy="10" r="3"/>',
+    hash: '<path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/>',
+    raio: '<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>',
+    escudo: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+    timer: '<path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/>',
+    grade: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
+    brilho: '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/>',
+    compara: '<circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 012 2v7M11 18H8a2 2 0 01-2-2V9"/>',
+    molde: '<rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M9 7.5h6M9 16.5h6"/>'
+  };
+  Object.keys(novos).forEach(function (k) { if (!IC[k]) IC[k] = novos[k]; });
+})();
+// o ícone de cada tela no "Ir para" (as que não estão aqui usam a seta) e o de cada subgrupo
+var IC_TELA = { resumo: 'home', alertas: 'bell', pecas: 'tag', 'lucro-periodo': 'chart', historico: 'clock', comparar: 'compara',
+  'hist-molde': 'molde', 'hist-mp': 'box', 'hist-prod': 'tag', 'hist-limpeza': 'brilho', 'hist-func': 'users', 'hist-setor': 'fabrica', 'hist-cfg': 'pct',
+  'producao-dia': 'fabrica', limpeza: 'brilho', produtos: 'tag', formulas: 'camadas', moldes: 'molde', mps: 'box', grupos: 'grade',
+  'tabelas-preco': 'nota', 'cfg-impostos': 'pct', 'cfg-icms': 'mapa', ncm: 'hash', setores: 'fabrica', 'cfg-equip': 'raio', funcionarios: 'users',
+  'cfg-encargos': 'file', 'cfg-taxas': 'calc', 'cfg-tempos': 'timer', 'cfg-geral': 'gear', auditoria: 'escudo', usuarios: 'lock', importar: 'file', manual: 'livro', motor: 'help' };
+var IC_SUB = { 'Por cadastro': 'camadas', 'Peças': 'tag', 'Preços': 'pct', 'Fábrica': 'fabrica', 'Planilha': 'file', 'Juntos': 'compara' };
+// os grupos que ficam na coluna da esquerda do "Ir para" (os outros vão para a direita)
+var ESQ_FAB = { 'Histórico': true, 'Produção': true };
+// o "Ir para", montado do menu da esquerda (só as telas que o usuário pode abrir): as entradas do topo (Visão geral, Alertas,
+// Peças, Lucro), depois os grupos; um subgrupo com mais de uma tela vira um item com seta que abre a lista dele
+function menuFab() {
+  var topo = [], grupos = [], ajuda = [];
+  MENU.forEach(function (g) {
+    if (g.item) { if (podeRota(g.item[0])) topo.push({ rota: g.item[0], rot: g.item[1] }); return; }
+    if (g.ajuda) { ajuda.push({ rota: g.ajuda[0], rot: g.ajuda[1] }); return; }
+    var itens = [], sub = null, l = [];
+    g.itens.forEach(function (i) {
+      if (i[0] === '-' || i[0] === '+') { sub = { sub: i[1], k: g.grupo + '/' + i[1], grupo: g.grupo, itens: [] }; itens.push(sub); return; }
+      if (podeRota(i[0])) (sub ? sub.itens : itens).push({ rota: i[0], rot: i[1] });
+    });
+    itens.forEach(function (x) { if (!x.sub) l.push(x); else if (x.itens.length === 1) l.push(x.itens[0]); else if (x.itens.length) l.push(x); });
+    if (g.grupo === 'Resumo') topo = l.concat(topo); else if (l.length) grupos.push({ nome: g.grupo, icone: g.icone, itens: l });
+  });
+  return { topo: topo, grupos: grupos, ajuda: ajuda };
+}
+function acesoFab(r) { return S.rota === r || ROTA_ACESA[S.rota] === r || !!(S.params && S.params.pai === r); }
+function itemFab(x) {
+  if (x.sub) {
+    var dentro = x.itens.some(function (i) { return acesoFab(i.rota); });
+    return '<button class="fab-tela' + (dentro ? ' dentro' : '') + '" data-a="fabSub" data-k="' + esc(x.k) + '">' + ic(IC_SUB[x.sub] || 'nota') + '<span>' + esc(x.sub) + '</span><i class="fab-seta">' + ic('arrow') + '</i></button>';
+  }
+  var on = acesoFab(x.rota), c = x.rota === 'alertas' ? contarAlertas() : null, n = c ? c.critico + c.aviso : 0;
+  return '<button class="fab-tela' + (on ? ' on' : '') + '" data-a="fabIr" data-rota="' + x.rota + '"' + (on ? ' aria-current="page"' : '') + '>' + ic(IC_TELA[x.rota] || 'arrow') + '<span>' + esc(x.rot) + '</span>' +
+    (n ? '<b class="fab-cnt' + (c.critico ? ' crit' : '') + '" title="' + n + (n === 1 ? ' alerta' : ' alertas') + '">' + n + '</b>' : '') + '</button>';
+}
+function grupoFab(g) { return '<div class="fab-grp">' + esc(g.nome) + '</div>' + g.itens.map(itemFab).join(''); }
+// a dúvida em destaque: "Como calculamos" (ou o Manual, se for o que houver)
+function rotaAjudaFab(aj) { var m = aj.filter(function (x) { return x.rota === 'motor'; })[0] || aj[0]; return m ? m.rota : ''; }
+function ajudaFab(rota) {
+  if (!rota) return '';
+  return '<button class="fab-ajuda" data-a="fabIr" data-rota="' + rota + '"><i>' + ic('help') + '</i><span><b>Tem uma dúvida?</b><small>' +
+    (rota === 'motor' ? 'Veja como calculamos o custo, a margem e o lucro' : 'Veja no manual como usar cada tela') + '</small></span>' + ic('arrow') + '</button>';
+}
+function htmlFabInicio() {
+  var mf = menuFab(), l = atalhosFab(), rAj = rotaAjudaFab(mf.ajuda), resto = mf.ajuda.filter(function (x) { return x.rota !== rAj; });
+  var tiles = l.map(function (x, i) { return '<button class="fab-tile' + (i ? '' : ' prim') + '" data-a="' + x.a + '"' + (x.rota ? ' data-rota="' + x.rota + '"' : '') + (x.id ? ' data-id="' + x.id + '"' : '') + ' title="' + esc(x.t) + '"><i>' + ic(x.ic) + '</i><span>' + esc(x.curto || x.t) + '</span></button>'; }).join('') +
+    '<button class="fab-tile" data-a="fabBuscar" title="Buscar uma tela ou um cadastro (ou só comece a digitar)"><i>' + ic('search') + '</i><span>Buscar cadastro</span></button>';
+  var esq = mf.topo.map(itemFab).join('') + mf.grupos.filter(function (g) { return ESQ_FAB[g.nome]; }).map(grupoFab).join('') + ajudaFab(rAj);
+  var dir = mf.grupos.filter(function (g) { return !ESQ_FAB[g.nome]; }).map(grupoFab).join('') + (resto.length ? grupoFab({ nome: 'Ajuda', itens: resto }) : '');
+  return '<div class="fab-tit">Ações rápidas</div><div class="fab-tiles">' + tiles + '</div>' +
+    '<div class="fab-tit">Ir para</div><div class="fab-cols"><div class="fab-col">' + esq + '</div><div class="fab-col">' + dir + '</div></div>';
+}
+function achaSubFab(k) { var r = null; menuFab().grupos.forEach(function (g) { g.itens.forEach(function (x) { if (x.sub && x.k === k) r = x; }); }); return r; }
+function htmlFabSub(k) {
+  var x = achaSubFab(k);
+  if (!x) return htmlFabInicio();
+  return '<div class="fab-topo"><button class="fab-volta" data-a="fabVoltar">' + ic('left') + '<span>Voltar</span></button><span class="fab-caminho">' + esc(x.grupo) + '</span></div>' +
+    '<div class="fab-sub-t">' + ic(IC_SUB[x.sub] || 'nota') + '<span>' + esc(x.sub) + '</span></div><div class="fab-lista">' + x.itens.map(itemFab).join('') + '</div>';
+}
+// a busca: as telas pelo nome (e pelo grupo) e os cadastros pelo código ou nome
+var DICA_BUSCA_FAB = '<div class="fab-nada">Digite o nome de uma tela (ex.: ICMS) ou o código ou nome de uma peça, matéria-prima, fórmula ou molde.</div>';
+function telasPlanasFab() {
+  var mf = menuFab(), l = [];
+  var junta = function (x, cam) { if (x.sub) x.itens.forEach(function (i) { l.push({ rota: i.rota, rot: i.rot, cam: x.grupo + ' › ' + x.sub }); }); else l.push({ rota: x.rota, rot: x.rot, cam: cam }); };
+  mf.topo.forEach(function (x) { junta(x, 'Principais'); });
+  mf.grupos.forEach(function (g) { g.itens.forEach(function (x) { junta(x, g.nome); }); });
+  mf.ajuda.forEach(function (x) { junta(x, 'Ajuda'); });
+  return l;
+}
+function buscaTelasFab(txt) {
+  var q = semAc(txt), r = [];
+  if (!q) return r;
+  telasPlanasFab().forEach(function (i) {
+    var n = semAc(i.rot), cam = semAc(i.cam + ' ' + i.rot), p = n.indexOf(q) === 0 ? 0 : n.indexOf(q) >= 0 ? 1 : cam.indexOf(q) >= 0 ? 2 : -1;
+    if (p >= 0) r.push({ p: p, rota: i.rota, rot: i.rot, cam: i.cam });
+  });
+  return r.sort(function (a, b) { return a.p - b.p; }).slice(0, 6);
+}
+function htmlResFab(txt) {
+  if (!txt) return DICA_BUSCA_FAB;
+  var t = buscaTelasFab(txt), r = buscaFab(txt), k = 0;
+  if (!t.length && !r.length) return '<div class="fab-nada">Nada com “' + esc(txt) + '”. Busque pelo nome da tela ou pelo código ou nome do cadastro.</div>';
+  var item = function (h) { return h.replace('class="fab-it', 'class="fab-it' + (k++ ? '' : ' sel')); };
+  return (t.length ? '<div class="fab-sec">Telas</div>' + t.map(function (x) { return item('<button class="fab-it" data-a="fabIr" data-rota="' + x.rota + '" role="option"><b>' + esc(x.rot) + '</b><span>' + esc(x.cam) + '</span></button>'); }).join('') : '') +
+    (r.length ? '<div class="fab-sec">Cadastros</div>' + r.map(function (x) { return item('<button class="fab-it" data-a="fabIr" data-rota="' + x.rota + '" data-id="' + esc(x.cod) + '" role="option"><b>' + esc(x.cod) + '</b><span>' + esc(x.desc) + '</span><em>' + x.tipo + '</em></button>'); }).join('') : '');
+}
+function htmlFabBusca() {
+  return '<div class="fab-topo"><button class="fab-volta" data-a="fabVoltar">' + ic('left') + '<span>Voltar</span></button></div>' +
+    '<div class="fab-busca">' + ic('search') + '<input id="fabBusca" type="search" placeholder="Nome da tela, ou código ou nome do cadastro…" autocomplete="off" spellcheck="false" aria-label="Buscar uma tela pelo nome ou um cadastro pelo código ou nome"></div>' +
+    '<div class="fab-res" id="fabRes" role="listbox">' + DICA_BUSCA_FAB + '</div>';
+}
+// mostra uma das vistas do + (o começo, a busca ou a lista de um subgrupo) e põe o foco no primeiro botão dela
+function mostrarFab(vista, txt) {
+  var p = $('#fabPop'); if (!p) return;
+  S._fabVista = vista;
+  p.innerHTML = vista === 'busca' ? htmlFabBusca() : vista.indexOf('sub:') === 0 ? htmlFabSub(vista.slice(4)) : htmlFabInicio();
+  p.scrollTop = 0;
+  var alvo = vista === 'busca' ? $('#fabBusca') : p.querySelector(vista === 'inicio' ? '.fab-tile' : '.fab-lista .fab-tela');
+  if (vista === 'busca' && alvo && txt) { alvo.value = txt; var r = $('#fabRes'); if (r) r.innerHTML = htmlResFab(txt.trim()); }
+  if (alvo) { try { alvo.focus({ preventScroll: true }); } catch (e) { alvo.focus(); } }
+}
+ACOES.fabAbrir = function () {
+  var f = $('#fab'); if (!f) return;
+  if (fabAberto()) { fecharFab(); return; }
+  $('#fabPop').hidden = false; f.classList.add('aberto'); f.querySelector('.fab-btn').setAttribute('aria-expanded', 'true');
+  mostrarFab('inicio');
+};
+ACOES.fabSub = function (el) { mostrarFab('sub:' + el.dataset.k); };
+ACOES.fabBuscar = function () { mostrarFab('busca'); };
+ACOES.fabVoltar = function () { mostrarFab('inicio'); };
+ACOES.fabIr = function (el) { var r = el.dataset.rota, id = el.dataset.id; fecharFab(); ir(r, id ? { id: id } : {}); };
+ACOES.fabNovaPeca = function () {
+  fecharFab();
+  var vai = function () { S.sujo = false; S.ui.grupos = {}; S.ui.subg = {}; ACOES.novoProd({ dataset: { tipo: 'PA' } }); try { history.replaceState(null, '', '#produtos'); } catch (e) { } window.scrollTo(0, 0); };
+  if (S.sujo) confirmar({ titulo: 'Descartar alterações?', texto: 'Há alterações que ainda não foram gravadas nesta tela.', ok: 'Descartar e sair', perigo: true }, vai); else vai();
+};
+document.addEventListener('input', function (ev) { if (ev.target && ev.target.id === 'fabBusca') { var r = $('#fabRes'); if (r) r.innerHTML = htmlResFab(ev.target.value.trim()); } });
+document.addEventListener('keydown', function (ev) {
+  if (!fabAberto()) return;
+  if (ev.key === 'Escape') {
+    ev.preventDefault();
+    if (S._fabVista && S._fabVista !== 'inicio') { mostrarFab('inicio'); return; }
+    fecharFab(); var b = $('#fab .fab-btn'); if (b) b.focus(); return;
+  }
+  var t = ev.target;
+  if (t && t.id === 'fabBusca') {
+    if (ev.key !== 'ArrowDown' && ev.key !== 'ArrowUp' && ev.key !== 'Enter') return;
+    var its = $$('#fabRes .fab-it'), i = its.findIndex(function (x) { return x.classList.contains('sel'); });
+    if (!its.length) return;
+    ev.preventDefault();
+    if (ev.key === 'Enter') { (its[i] || its[0]).click(); return; }
+    i = ev.key === 'ArrowDown' ? Math.min(its.length - 1, i + 1) : Math.max(0, i - 1);
+    its.forEach(function (x, k) { x.classList.toggle('sel', k === i); });
+    its[i].scrollIntoView({ block: 'nearest' });
+    return;
+  }
+  // digitar com o + aberto já busca (letra ou número; espaço e Enter continuam apertando o botão em foco)
+  if (ev.key && ev.key.length === 1 && ev.key !== ' ' && !ev.ctrlKey && !ev.metaKey && !ev.altKey && !(t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) {
+    ev.preventDefault(); mostrarFab('busca', ev.key);
+  }
+});
+document.addEventListener('click', function (ev) { if (fabAberto() && ev.target.closest && !ev.target.closest('#fab')) fecharFab(); }, true);
 function render() {
   var app = $('#app');
   if (!S.usuario || S.fase === 'login') { S.fase = 'login'; renderLogin(); return; }
@@ -9912,7 +10362,7 @@ function render() {
   definirTema(S.db.ativa);
   app.innerHTML = '<div class="app' + (trilhoOculto() ? ' sem-trilho' : '') + '"><aside class="side-nav" id="side" aria-label="Menu">' + htmlSide() + '</aside><div class="sn-veu" data-a="fecharNav"></div>' +
     '<div class="app-col">' + htmlFaixa() + htmlNav() + '<div id="faixaAlertas"></div><main class="admin-panels"><div class="panel" id="painel"></div></main></div>' +
-    '<nav class="barra-cel" id="barraCel" aria-label="Menu principal">' + htmlBarraCel() + '</nav></div><div class="toasts" id="toasts" aria-live="polite"></div><div id="modal"></div>';
+    '<nav class="barra-cel" id="barraCel" aria-label="Menu principal">' + htmlBarraCel() + '</nav>' + htmlFab() + '</div><div class="toasts" id="toasts" aria-live="polite"></div><div id="modal"></div>';
   atualizarNav();
   renderPainel();
 }
@@ -9953,6 +10403,7 @@ function ir(rota, params, forcar) {
     return;
   }
   S.rota = rota; S.params = params || {}; S.draft = null; S.draftInfo = null; S.sujo = false; S._nav = (S._nav || 0) + 1;
+  S.ui.grupos = {}; S.ui.subg = {};   // menu: ao trocar de tela fica aberto só o grupo (e o subgrupo) da tela atual
   // o dia mudou (meia-noite, ou a data de hoje fixada em outra aba): o que estava programado para até hoje passa a valer
   if (S.emp && S.fase === 'app' && hojeRef() !== S.hojeMat) { materializarEmp(); recalcular(false); atualizarNav(); }
   var m = $('#modal'); if (m) m.innerHTML = '';
@@ -9968,6 +10419,12 @@ ACOES.fecharNav = fecharNav;
 ACOES.grupoNav = function (el) {
   var g = el.dataset.g, aberto = el.parentNode.classList.contains('aberto');
   fecharGrupos();   // no celular, um grupo por vez
+  // sanfona (no computador também): abrir um grupo fecha os outros
+  if (!aberto) $$('#side .sn-sec.aberto').forEach(function (x) {
+    if (x === el.parentNode) return;
+    x.classList.remove('aberto');
+    var b = x.querySelector('.sn-grp'); if (b) { b.setAttribute('aria-expanded', 'false'); S.ui.grupos[b.dataset.g] = false; }
+  });
   S.ui.grupos[g] = !aberto; el.parentNode.classList.toggle('aberto', !aberto); el.setAttribute('aria-expanded', String(!aberto));
   if (!aberto) { var p = el.parentNode.querySelector('.sn-item'); if (p && window.innerWidth > 760) p.focus(); }
 };
@@ -10132,7 +10589,8 @@ function temaGrafico() {
     grade: corTok('--g-grade', 'rgba(233,236,241,.07)'), eixo: corTok('--g-eixo', 'rgba(233,236,241,.2)'), cruz: corTok('--g-cruz', 'rgba(233,236,241,.32)'),
     neutro: corTok('--g-neutro', '#5d6675'), neutro2: corTok('--g-neutro2', '#8a93a3'),
     fundoDica: corTok('--surf-pop', '#20252d'), bordaDica: corTok('--line2', '#424a57'), sup: corTok('--surf', '#1d2128'), fundo: corTok('--bg', '#15181d'),
-    hover: corTok('--hover2', 'rgba(255,255,255,.08)'), acc: corTok('--acc', '#4f55d6'), accT: corTok('--acc-t', '#aab0ff')
+    hover: corTok('--hover2', 'rgba(255,255,255,.08)'), acc: corTok('--acc', '#4f55d6'), accT: corTok('--acc-t', '#aab0ff'),
+    accRgb: corTok('--acc-rgb', '91,95,224'), navFundo: corTok('--g-nav', 'rgba(233,236,241,.05)'), alca: corTok('--g-alca', '#e9ecf1')
   };
 }
 // antes de desmontar: guarda o zoom de cada gráfico (o mesmo gráfico volta com o mesmo pedaço escolhido)
@@ -10152,7 +10610,7 @@ function grafico(id, opcao, eventos) {
   var T = temaGrafico();
   var base = {
     backgroundColor: 'transparent', animationDuration: 380, animationDurationUpdate: 300, animationEasing: 'cubicOut',
-    textStyle: { fontFamily: FONTE_G, color: T.texto2, fontSize: 11.5 }
+    textStyle: { fontFamily: FONTE_G, color: T.texto2, fontSize: 12 }
   };
   if (semMovimento()) base.animation = false;
   if (opcao.tooltip !== false) {
@@ -10202,11 +10660,11 @@ window.addEventListener('resize', function () { clearTimeout(_tRes); _tRes = set
 /* ---------------- eixos e dicas ---------------- */
 function eixoCat(dados, o) {
   var T = temaGrafico();
-  return Object.assign({ type: 'category', data: dados, axisTick: { show: false }, axisLine: { lineStyle: { color: T.eixo } }, axisLabel: { color: T.texto3, fontSize: 11.5, hideOverlap: true } }, o || {});
+  return Object.assign({ type: 'category', data: dados, axisTick: { show: false }, axisLine: { lineStyle: { color: T.eixo } }, axisLabel: { color: T.texto3, fontSize: 12, hideOverlap: true } }, o || {});
 }
 function eixoVal(o) {
   var T = temaGrafico();
-  return Object.assign({ type: 'value', axisLine: { show: false }, axisTick: { show: false }, splitLine: { lineStyle: { color: T.grade, width: 1 } }, axisLabel: { color: T.texto3, fontSize: 11.5, fontFamily: FONTE_NUM, formatter: function (v) { return compactoCurto(v); } } }, o || {});
+  return Object.assign({ type: 'value', axisLine: { show: false }, axisTick: { show: false }, splitLine: { lineStyle: { color: T.grade, width: 1 } }, axisLabel: { color: T.texto3, fontSize: 12, fontFamily: FONTE_NUM, formatter: function (v) { return compactoCurto(v); } } }, o || {});
 }
 // dica em tabela: titulo + linhas [rótulo, valor, cor?]
 function dica(titulo, linhas, rodape) {
@@ -10224,8 +10682,9 @@ function cartaoGrafico(o) {
   var g = verGrafico(o.id);
   registrarDados(o.id, o.titulo, o.csv || (o.tabela ? function () { return linhasDeTabela(o.tabela()); } : null));
   return '<section class="chart-box' + (o.cls ? ' ' + o.cls : '') + '" id="cb-' + o.id + '"><div class="cb-top"><div class="cb-tit"><h3>' + esc(o.titulo) + '</h3>' + (o.sub ? '<div class="cb-sub">' + o.sub + '</div>' : '') + '</div>' +
-    '<div class="cb-acoes">' + (o.acoes || '') + (o.tipos && g ? seg('gt-' + o.id, o.tipos.map(function (t) { return [t, NOME_TIPO_G[t]]; }), tipoGrafico(o.id, o.tipos[0])) : '') + (o.tabela ? seg('vg-' + o.id, [['g', 'Gráfico'], ['t', 'Tabela']], g ? 'g' : 't') : '') + ferramentasGrafico(o.id, g) + '</div></div>' +
-    (g || !o.tabela ? (o.legenda || '') + '<div class="chart-h" id="' + o.id + '" style="height:' + (o.altura || 280) + 'px" role="img" aria-label="' + esc(o.rotulo || o.titulo) + '"></div>'
+    '<div class="cb-acoes">' + (o.acoes || '') + (o.tabela ? seg('vg-' + o.id, [['g', 'Gráfico'], ['t', 'Tabela']], g ? 'g' : 't') : '') + ferramentasGrafico(o.id, g, o.tipos) + '</div></div>' +
+    (g || !o.tabela ? (o.legenda || '') + '<div class="chart-h" id="' + o.id + '" style="height:' + (o.altura || 280) + 'px" role="img" aria-label="' + esc(o.rotulo || o.titulo) + '"></div>' +
+        (o.janela && g ? '<div class="g-janela"><span>Arraste a faixa ou as alças para escolher o período</span><b id="gj-' + o.id + '"></b></div>' : '')
       : '<div class="tbl-scroll cb-tabela">' + o.tabela() + '</div>') +
     (o.rodape ? '<div class="cb-pe">' + o.rodape + '</div>' : '') + '</section>';
 }
@@ -10257,7 +10716,7 @@ function medidor(pct, estado, marca) {
    GRÁFICOS DINÂMICOS — ajudantes de todas as telas
    - transição: o mesmo gráfico redesenhado anima do valor anterior ao novo (grafico());
    - dica com cruz (eixo): todas as séries, com a data e os valores (cruz());
-   - zoom: barra embaixo + Ctrl/pinça dentro do gráfico, arrastar para mover (zoomTempo());
+   - zoom: barra de período embaixo (miniatura com faixa e alças) + atalhos no cartão + Ctrl/pinça dentro do gráfico (zoomTempo());
    - ferramentas de cada cartão: tipo (linha | degraus | barras), Baixar imagem e Baixar dados (CSV);
    - clique em qualquer ponto de uma linha do tempo: o valor daquela data (cliqueNaLinha()).
    ===================================================================== */
@@ -10272,11 +10731,23 @@ function comoTipo(serie, tipo) {
   else { serie.type = 'line'; serie.step = tipo === 'degraus' ? 'end' : false; }
   return serie;
 }
-function ferramentasGrafico(id, g) {
-  if (!g) return '<a class="btn btn-ghost btn-xs g-ferr" href="#" data-a="gCsv" data-g="' + id + '" download="dados.csv" title="Baixar dados (CSV)" aria-label="Baixar dados (CSV)">' + ic('download') + '<span>CSV</span></a>';
-  return '<span class="g-ferrs"><button class="btn btn-ghost btn-xs g-ferr" data-a="gImagem" data-g="' + id + '" title="Baixar imagem" aria-label="Baixar imagem">' + ic('image') + '<span>Imagem</span></button>' +
-    '<a class="btn btn-ghost btn-xs g-ferr" href="#" data-a="gCsv" data-g="' + id + '" download="dados.csv" title="Baixar dados (CSV)" aria-label="Baixar dados (CSV)">' + ic('download') + '<span>CSV</span></a></span>';
+// as ferramentas do gráfico num menu só ("⋯"): o desenho (degraus, linha, barras), baixar a imagem e os dados
+function ferramentasGrafico(id, g, tipos) {
+  var itens = '';
+  if (tipos && tipos.length > 1 && g) {
+    var atual = tipoGrafico(id, tipos[0]);
+    itens += '<div class="g-mais-t">Desenho</div>' + tipos.map(function (t) { return '<button class="g-mais-op' + (t === atual ? ' on' : '') + '" data-a="aba" data-chave="gt-' + id + '" data-v="' + t + '" role="menuitemradio" aria-checked="' + (t === atual) + '">' + esc(NOME_TIPO_G[t]) + '</button>'; }).join('') + '<div class="g-mais-sep"></div>';
+  }
+  if (g) itens += '<button class="g-mais-op g-ferr" data-a="gImagem" data-g="' + id + '" role="menuitem">' + ic('image') + 'Baixar imagem</button>';
+  itens += '<a class="g-mais-op g-ferr" href="#" data-a="gCsv" data-g="' + id + '" download="dados.csv" role="menuitem">' + ic('download') + 'Baixar dados (CSV)</a>';
+  return '<details class="g-mais"><summary class="ico-btn" aria-label="Mais opções do gráfico" title="Mais opções">' + ic('tres') + '</summary><div class="g-mais-pop" role="menu">' + itens + '</div></details>';
 }
+// o menu "⋯" fecha ao escolher, ao clicar fora e com Esc
+document.addEventListener('click', function (ev) {
+  var t = ev.target, dentro = t.closest && t.closest('details.g-mais');
+  $$('details.g-mais[open]').forEach(function (d) { if (d !== dentro || (t.closest && t.closest('.g-mais-op'))) d.removeAttribute('open'); });
+}, true);
+document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') $$('details.g-mais[open]').forEach(function (d) { d.removeAttribute('open'); }); });
 function registrarDados(id, titulo, fn) { S._csv = S._csv || {}; S._gTit = S._gTit || {}; S._gTit[id] = titulo || id; if (fn) S._csv[id] = fn; }
 function slug(t) { return String(t || 'grafico').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'grafico'; }
 function nomeArquivoG(id, ext) { return slug((S.emp ? S.emp.nome + ' ' : '') + ((S._gTit || {})[id] || id)) + '-' + hojeRef() + '.' + ext; }
@@ -10354,24 +10825,72 @@ ACOES.gImagem = function (el) {
 
 /* ---------------- dica com cruz, zoom e cliques ---------------- */
 function cruz(tempo) {
-  var T = temaGrafico(), rot = { backgroundColor: T.fundoDica, borderColor: T.bordaDica, borderWidth: 1, color: T.texto, fontSize: 11.5, fontFamily: FONTE_NUM, padding: [3, 6], borderRadius: 4 };
+  var T = temaGrafico(), rot = { backgroundColor: T.fundoDica, borderColor: T.bordaDica, borderWidth: 1, color: T.texto, fontSize: 12, fontFamily: FONTE_NUM, padding: [3, 6], borderRadius: 4 };
   return { type: 'cross', snap: false, lineStyle: { color: T.cruz, type: 'dashed' }, crossStyle: { color: T.cruz, type: 'dashed' },
     label: Object.assign({}, rot, { formatter: function (p) { return p.axisDimension === 'x' ? (tempo ? fmtData(isoDe(p.value)) : String(p.value).replace(/\n/g, ' ')) : compactoCurto(p.value); } }) };
 }
 // zoom das linhas do tempo: barra embaixo; dentro do gráfico Ctrl + roda do mouse ou pinça (a roda sozinha continua rolando a página), arrastar move
+// a alça da barra de período: uma pílula com duas ranhuras (os furos deixam ver a faixa por baixo)
+var ALCA_G = 'path://M4,0H10A4,4,0,0,1,14,4V24A4,4,0,0,1,10,28H4A4,4,0,0,1,0,24V4A4,4,0,0,1,4,0ZM5.2,9V19H6.4V9ZM7.6,9V19H8.8V9Z';
+var ALT_NAV = 34;
+function altNav(mini) { return mini ? 20 : window.innerWidth < 700 ? 28 : ALT_NAV; }
+// o espaço que o gráfico deixa embaixo para a barra (grid.bottom)
+function baseNav(mini) { return altNav(mini) + 16; }
 function zoomTempo(o) {
   o = o || {};
-  var T = temaGrafico(), estreito = window.innerWidth < 700, rotulo = o.rotulo || function (v) { return fmtData(isoDe(v)); };
-  return [{ type: 'inside', xAxisIndex: 0, zoomOnMouseWheel: 'ctrl', moveOnMouseWheel: false, moveOnMouseMove: !estreito, preventDefaultMouseMove: !estreito, start: o.start, end: o.end },
-    { type: 'slider', xAxisIndex: 0, height: 20, bottom: 6, showDetail: !estreito && !o.semDetalhe, borderColor: T.eixo, backgroundColor: 'transparent', start: o.start, end: o.end,
-      fillerColor: 'rgba(57,135,229,.16)', dataBackground: { lineStyle: { color: T.eixo }, areaStyle: { color: T.grade } },
-      handleStyle: { color: T.texto2, borderColor: T.texto3 }, moveHandleStyle: { color: T.eixo }, textStyle: { color: T.texto3, fontSize: 11 }, labelFormatter: rotulo }];
+  var T = temaGrafico(), estreito = window.innerWidth < 700, mini = !!o.mini;
+  var dentro = { type: 'inside', xAxisIndex: 0, zoomOnMouseWheel: 'ctrl', moveOnMouseWheel: false, moveOnMouseMove: !estreito, preventDefaultMouseMove: !estreito };
+  var barra = { type: 'slider', xAxisIndex: 0, height: altNav(mini), bottom: 4, brushSelect: false, moveHandleSize: 0, showDetail: false, showDataShadow: !mini, realtime: true,
+    borderColor: 'transparent', borderRadius: 8, backgroundColor: T.navFundo,
+    dataBackground: { lineStyle: { color: T.neutro2, width: 1, opacity: .45 }, areaStyle: { color: T.neutro2, opacity: .08 } },
+    selectedDataBackground: { lineStyle: { color: T.acc, width: 1.5, opacity: 1 }, areaStyle: { color: T.acc, opacity: .22 } },
+    fillerColor: 'rgba(' + T.accRgb + ',' + (T.claro ? .13 : .2) + ')',
+    handleIcon: ALCA_G, handleSize: mini ? '130%' : '90%',
+    handleStyle: { color: T.alca, borderColor: 'transparent', borderWidth: 0, shadowBlur: 6, shadowColor: 'rgba(0,0,0,.35)', shadowOffsetY: 1 },
+    emphasis: { handleStyle: { color: T.alca, borderColor: 'transparent', borderWidth: 0, shadowBlur: 10, shadowColor: 'rgba(' + T.accRgb + ',.9)' } },
+    textStyle: { color: T.texto2, fontSize: 11 } };
+  [dentro, barra].forEach(function (d) { if (o.startValue !== undefined) { d.startValue = o.startValue; d.endValue = o.endValue; } else { d.start = o.start; d.end = o.end; } });
+  return [dentro, barra];
 }
 // para barras por categoria (meses): zoom só quando há muitas
 function zoomCategorias(n, visiveis) {
   if (n <= (visiveis || 14)) return undefined;
   var ini = Math.max(0, (1 - (visiveis || 14) / n) * 100);
-  return zoomTempo({ start: ini, end: 100, semDetalhe: true, rotulo: function (v, s) { return String(s || '').replace(/\n.*/, ''); } });
+  return zoomTempo({ start: ini, end: 100, mini: true });
+}
+// os atalhos de período do gráfico de linha do tempo: só os que cabem no que existe, e Tudo
+var PER_G = [['30', '30 dias'], ['90', '3 meses'], ['180', '6 meses'], ['365', '1 ano'], ['tudo', 'Tudo']];
+function diasEntre(a, b) { return Math.round((Date.parse(b) - Date.parse(a)) / 864e5); }
+function periodosG(ini, ate) { var dias = diasEntre(ini, ate); return PER_G.filter(function (p) { return p[0] === 'tudo' || +p[0] < dias - 3; }); }
+// a janela do gráfico: o atalho escolhido, ou o pedaço que a pessoa arrastou (guardado para este gráfico com o mesmo começo e fim)
+function estadoJanelaG(id, ini, ate) {
+  var v = S.aba['gz-' + id], j = (S._gJan || {})[id];
+  if (v === 'livre' && j && j.ini === ini && j.ate === ate && j.sv >= ini && j.ev <= ate && j.sv < j.ev) return { v: 'livre', sv: j.sv, ev: j.ev };
+  if (v && v !== 'tudo' && periodosG(ini, ate).some(function (p) { return p[0] === v; })) return { v: v, sv: somaDias(ate, -(+v)), ev: ate };
+  return { v: 'tudo', sv: ini, ev: ate };
+}
+function janelaGrafico(id, ini, ate) { var e = estadoJanelaG(id, ini, ate); return { startValue: e.sv, endValue: e.ev }; }
+function periodosGrafico(id, ini, ate) {
+  var l = periodosG(ini, ate);
+  if (l.length < 2 || !verGrafico(id)) return '';
+  return seg('gz-' + id, l, estadoJanelaG(id, ini, ate).v).replace('<div class="seg">', '<div class="seg seg-per" role="group" aria-label="Período do gráfico">');
+}
+// a barra de baixo, os atalhos e o texto do período andam juntos: arrastar (ou Ctrl + roda) guarda o pedaço escolhido
+function ligarJanelaG(g, id, ini, ate) {
+  if (!g) return;
+  var dias = Math.max(1, diasEntre(ini, ate));
+  var mostra = function () {
+    var z = null; try { z = (g.getOption().dataZoom || []).filter(function (d) { return d.type === 'slider'; })[0]; } catch (e) { }
+    if (!z || z.start === undefined || z.end === undefined) return;
+    var sv = somaDias(ini, Math.round(dias * z.start / 100)), ev = somaDias(ini, Math.round(dias * z.end / 100)), v = 'livre';
+    if (ev === ate) { if (sv <= ini) v = 'tudo'; else periodosG(ini, ate).forEach(function (p) { if (p[0] !== 'tudo' && somaDias(ate, -(+p[0])) === sv) v = p[0]; }); }
+    S.aba['gz-' + id] = v; S._gJan = S._gJan || {}; S._gJan[id] = { ini: ini, ate: ate, sv: sv, ev: ev };
+    $$('#cb-' + id + ' .seg-per button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === v); });
+    var n = diasEntre(sv, ev), t = $('#gj-' + id);
+    if (t) t.textContent = fmtData(sv) + ' a ' + fmtData(ev) + ' (' + n + (n === 1 ? ' dia' : ' dias') + ')';
+  };
+  g.on('datazoom', mostra);
+  mostra();
 }
 function legendaG(nomes, o) {
   var T = temaGrafico();
@@ -12753,7 +13272,7 @@ function graficoLucroDia(id, dias, sel) {
     tooltip: { trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: temaGrafico().hover } }, formatter: function (ps) { return dicaDia(dias[ps[0].dataIndex]); } },
     series: [{ type: 'bar', barMaxWidth: 24, barCategoryGap: '28%', data: dias.map(function (d) { return { value: Math.round(d.lucro * 100) / 100, itemStyle: { color: d.lucro < 0 ? COR_PREJ : COR_LUCRO, borderRadius: pontaBarra(d.lucro), opacity: sel ? (d.data === sel ? 1 : 0.45) : d.lancado ? 1 : 0.55 } }; }) }]
   };
-  if (muitos) op.dataZoom = [{ type: 'inside', startValue: dias.length - 31, endValue: dias.length - 1 }, { type: 'slider', height: 20, bottom: 8, startValue: dias.length - 31, endValue: dias.length - 1, borderColor: T.eixo, backgroundColor: 'transparent', fillerColor: 'rgba(57,135,229,.16)', dataBackground: { lineStyle: { color: T.eixo }, areaStyle: { color: T.grade } }, handleStyle: { color: T.texto2, borderColor: T.texto2 }, moveHandleStyle: { color: T.texto3 }, textStyle: { color: T.texto3, fontSize: 10 }, labelFormatter: function (v) { return dias[v] ? fmtDiaMes(dias[v].data) : ''; } }];
+  if (muitos) op.dataZoom = [{ type: 'inside', startValue: dias.length - 31, endValue: dias.length - 1 }, { type: 'slider', height: 20, bottom: 8, startValue: dias.length - 31, endValue: dias.length - 1, borderColor: T.eixo, backgroundColor: 'transparent', fillerColor: 'rgba(57,135,229,.16)', dataBackground: { lineStyle: { color: T.eixo }, areaStyle: { color: T.grade } }, handleStyle: { color: T.texto2, borderColor: T.texto2 }, moveHandleStyle: { color: T.texto3 }, textStyle: { color: T.texto3, fontSize: 11 }, labelFormatter: function (v) { return dias[v] ? fmtDiaMes(dias[v].data) : ''; } }];
   var g = grafico(id, op);
   // clicar em qualquer ponto da coluna do dia abre o detalhe (a barra pode ser fina)
   if (g) g.getZr().on('click', function (ev) {
@@ -12780,7 +13299,7 @@ function graficoMoldes(id, us) {
     series: [{
       type: 'bar', barMaxWidth: 18, data: l.map(function (m) { return { value: Math.round(m.pct * 10) / 10, itemStyle: { color: corMolde(m.status), borderRadius: [0, 4, 4, 0] } }; }),
       label: { show: true, position: 'right', color: T.texto2, formatter: function (p) { return fmt(p.value, 0) + '%'; } },
-      markLine: { symbol: 'none', silent: true, lineStyle: { type: 'dashed', color: temaGrafico().cruz, width: 1 }, label: { color: T.texto3, fontSize: 10, formatter: function (p) { return p.value >= 100 ? 'fim da vida' : '85%'; } }, data: [{ xAxis: 85 }, { xAxis: 100 }] }
+      markLine: { symbol: 'none', silent: true, lineStyle: { type: 'dashed', color: temaGrafico().cruz, width: 1 }, label: { color: T.texto3, fontSize: 11, formatter: function (p) { return p.value >= 100 ? 'fim da vida' : '85%'; } }, data: [{ xAxis: 85 }, { xAxis: 100 }] }
     }]
   }, { click: function (p) { if (l[p.dataIndex]) ir('moldes', { id: l[p.dataIndex].cod }); } });
 }
@@ -13143,11 +13662,11 @@ function graficoHistPreco(id, prod) {
   if (fim > ult.desde) pts.push({ value: [fim, ult.valor], symbol: 'none', h: null });
   grafico(id, {
     grid: { left: 8, right: 18, top: 16, bottom: 6, containLabel: true },
-    xAxis: { type: 'time', axisLine: { lineStyle: { color: T.eixo } }, axisTick: { show: false }, splitLine: { show: false }, axisLabel: { color: T.texto3, fontSize: 11, hideOverlap: true, formatter: function (v) { var d = new Date(v); return String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + String(d.getUTCFullYear()).slice(2); } } },
+    xAxis: { type: 'time', axisLine: { lineStyle: { color: T.eixo } }, axisTick: { show: false }, splitLine: { show: false }, axisLabel: { color: T.texto3, fontSize: 12, hideOverlap: true, formatter: function (v) { var d = new Date(v); return String(d.getUTCDate()).padStart(2, '0') + '/' + String(d.getUTCMonth() + 1).padStart(2, '0') + '/' + String(d.getUTCFullYear()).slice(2); } } },
     yAxis: eixoVal({ scale: true, axisLabel: { color: T.texto3, formatter: function (v) { return fmt(v, 4); } } }),
     tooltip: { trigger: 'item', formatter: function (p) { var x = pts[p.dataIndex].h; if (!x) return dica('Hoje', [['Preço vigente', fmtR(ult.valor)]]); return dica('A partir de ' + fmtData(x.desde), [['Preço por peça', '<b>' + fmtR(x.valor) + '</b>', COR_TERCEIRO], x.anterior !== null ? ['Antes', fmtR(x.anterior)] : null, x.variacao !== null ? ['Variação', (x.variacao > 0 ? '+' : '') + fmtP(x.variacao, 1)] : null], esc(x.obs)); } },
     series: [{ type: 'line', step: 'end', data: pts, symbol: 'circle', symbolSize: 8, lineStyle: { width: 2, color: COR_TERCEIRO }, itemStyle: { color: COR_TERCEIRO, borderColor: T.sup, borderWidth: 2 }, areaStyle: { color: COR_TERCEIRO, opacity: 0.1 },
-      markLine: { symbol: 'none', silent: true, lineStyle: { color: temaGrafico().cruz, type: 'dashed', width: 1 }, label: { color: T.texto3, fontSize: 10, formatter: 'hoje' }, data: [{ xAxis: hojeRef() }] } }]
+      markLine: { symbol: 'none', silent: true, lineStyle: { color: temaGrafico().cruz, type: 'dashed', width: 1 }, label: { color: T.texto3, fontSize: 11, formatter: 'hoje' }, data: [{ xAxis: hojeRef() }] } }]
   });
 }
 function htmlFormReajuste(f, lista) {
@@ -13351,7 +13870,7 @@ TELAS['tabela-precos'] = {
       tooltip: { trigger: 'item', formatter: function (p) { var x = l[p.dataIndex]; return dica(esc(x.cod + ' — ' + x.desc), [['Preço', fmtR(x.preco)], ['Líquido', fmtR(x.liquido)], ['Custo padrão', fmtR(x.custo)], ['Margem', '<b>' + fmtR(x.margem) + ' · ' + fmtP(x.margemPct, 1) + '</b>', x.margem < 0 ? COR_PREJ : COR_LUCRO]], podeRota('produtos') ? 'Clique para abrir a peça' : ''); } },
       series: [{ type: 'bar', barMaxWidth: 18, data: l.map(function (x) { return { value: Math.round(x.margemPct * 10) / 10, itemStyle: { color: x.margemPct < 0 ? COR_PREJ : COR_LUCRO, borderRadius: pontaBarra(x.margemPct, true) } }; }),
         label: { show: true, position: 'right', color: T.texto2, formatter: function (p) { return fmt(p.value, 1) + '%'; } },
-        markLine: { symbol: 'none', silent: true, lineStyle: { type: 'dashed', color: temaGrafico().cruz, width: 1 }, label: { color: T.texto3, fontSize: 10, formatter: '10%' }, data: [{ xAxis: 10 }] } }]
+        markLine: { symbol: 'none', silent: true, lineStyle: { type: 'dashed', color: temaGrafico().cruz, width: 1 }, label: { color: T.texto3, fontSize: 11, formatter: '10%' }, data: [{ xAxis: 10 }] } }]
     }, { click: function (p) { if (podeRota('produtos') && l[p.dataIndex]) ir('produtos', { id: l[p.dataIndex].cod }); } });
   }
 };
@@ -13883,7 +14402,7 @@ TELAS.resumo = {
     serie.markPoint = marcasNasBarras(ms, ms.map(function (g) { return Math.round(g.lucro); }), porM, tipo === 'barras' && !estreito && ms.length <= 14 ? 26 : 10);
     grafico('gRsMeses', {
       grid: { left: 8, right: 12, top: 34, bottom: 6, containLabel: true },
-      xAxis: eixoCat(rot, { boundaryGap: tipo === 'barras', axisLabel: { color: temaGrafico().texto3, fontSize: 11.5, interval: estreito || ms.length > 14 ? 'auto' : 0, hideOverlap: true, lineHeight: 14 } }), yAxis: eixoVal(),
+      xAxis: eixoCat(rot, { boundaryGap: tipo === 'barras', axisLabel: { color: temaGrafico().texto3, fontSize: 12, interval: estreito || ms.length > 14 ? 'auto' : 0, hideOverlap: true, lineHeight: 14 } }), yAxis: eixoVal(),
       tooltip: { trigger: 'axis', axisPointer: cruz(false), formatter: function (ps) { var g = ms[ps[0].dataIndex], nm = (porM[g.chave] || []).length; return dica(esc(g.rotulo) + (parcial(g) ? ' (até ' + fmtDiaMes(g.fim) + ')' : ''), [['Faturamento estimado', fmtR0(g.receitaBruta)], ['Impostos', fmtR0(-g.impostos)], ['Custo de fazer', fmtR0(-g.custo)], ['Lucro', '<b>' + fmtR0(g.lucro) + '</b>', g.lucro < 0 ? COR_PREJ : COR_LUCRO], g.margem !== null ? ['Margem', fmtP(g.margem, 1)] : null, nm ? ['Mudanças no período', String(nm)] : null], 'Clique para abrir ' + esc(g.rotulo) + ' em Lucro'); } },
       series: [serie]
     }, { click: function (p) {
@@ -14057,6 +14576,18 @@ TELAS.pecas = {
     else frase = quando + ', as ' + todas.length + ' peças dão lucro; a de menor margem, ' + esc(pior.cod) + ', deixa <span class="man-n">' + orig(fmtR(pior.sobra), od('preco', pior.cod, D, 'sobra')) + '</span> por peça (' + fmtP(pior.margem, 1) + ' do preço sem impostos).';
     var h = manchete('pcManchete', frase, 'Quanto custa fazer cada peça, o preço médio das tabelas e quanto sobra depois dos impostos de cada tabela (gerais, ICMS do estado e NCM)' + (nBaixa ? '; ' + nBaixa + (nBaixa === 1 ? ' tem' : ' têm') + ' margem baixa, abaixo de 10%' : '') + '. ' + (D !== hoje ? 'Valores de ' + fmtData(D) + ', o fim do período escolhido no topo. ' : '') + 'Clique numa peça para ver a conta e o histórico.');
     h += htmlUltimoCalculo();
+    // os cartões: margem média, margem e faturamento líquidos por hora (média das peças) e as que pedem atenção
+    if (comPreco.length) {
+      var media = function (l, c) { var v = l.filter(function (x) { return x[c] !== null && x[c] !== undefined && isFinite(x[c]); }); return v.length ? v.reduce(function (t, x) { return t + x[c]; }, 0) / v.length : null; };
+      var maior = function (l, c) { return l.filter(function (x) { return x[c] !== null && x[c] !== undefined && isFinite(x[c]); }).sort(function (a, b) { return b[c] - a[c]; })[0] || null; };
+      var mm = media(comPreco, 'margem'), mh = media(comPreco, 'margemHora'), fh = media(comPreco, 'fatHora'), bh = maior(comPreco, 'margemHora'), bf = maior(comPreco, 'fatHora'), nAt = nPrej + nBaixa;
+      h += '<div class="kpi-row pc-kpis" id="pcKpis">' +
+        kpi('Margem média', fmtP(mm, 1), 'média simples das ' + comPreco.length + ' peças com preço; a menor é ' + esc(pior.cod) + ' (' + fmtP(pior.margem, 1) + ')') +
+        kpi('Margem líquida por hora', mh === null ? '—' : fmtR2(mh) + '<span class="u">/h</span>', mh === null ? 'cadastre as peças por hora das etapas' : 'média das peças; a maior é ' + esc(bh.cod) + ' (' + fmtR2(bh.margemHora) + '/h)') +
+        kpi('Faturamento líquido por hora', fh === null ? '—' : fmtR2(fh) + '<span class="u">/h</span>', fh === null ? 'cadastre as peças por hora das etapas' : 'média das peças; o maior é ' + esc(bf.cod) + ' (' + fmtR2(bf.fatHora) + '/h)') +
+        kpi('Pedem atenção', String(nAt), nPrej ? nPrej + (nPrej === 1 ? ' vende' : ' vendem') + ' com prejuízo' + (nBaixa ? ' e ' + nBaixa + ' com margem abaixo de 10%' : '') : nBaixa ? 'margem abaixo de 10%' : 'nenhuma com prejuízo ou margem abaixo de 10%', nPrej ? 'crit' : nBaixa ? 'warn' : 'ok', nAt ? 'data-a="pcVerRuins" tabindex="0" role="button" title="Mostrar só essas na tabela"' : '') +
+        '</div>';
+    }
     // o gráfico: a sobra de cada peça, da pior para a melhor
     var modoSobra = abaAtual('pcSobraModo', 'pct'), campoSobra = modoSobra === 'rs' ? 'sobra' : 'margem';
     var noGrafico = comPreco.slice().sort(function (a, b) { return a[campoSobra] - b[campoSobra]; });
@@ -14090,11 +14621,11 @@ TELAS.pecas = {
     var l = X.l.slice(0, 40), T = temaGrafico(), estreito = window.innerWidth < 700;
     grafico('gPcSobra', {
       grid: { left: 8, right: estreito ? 56 : 72, top: 6, bottom: 6, containLabel: true },
-      xAxis: eixoVal({ axisLabel: { color: T.texto3, fontSize: 11.5, fontFamily: FONTE_NUM, formatter: function (v) { return X.modo === 'rs' ? fmt(v, 2) : fmt(v, 0) + '%'; } } }),
-      yAxis: eixoCat(l.map(function (x) { return x.cod; }), { inverse: true, axisLine: { show: false }, axisLabel: { color: T.texto2, fontSize: 11.5 } }),
+      xAxis: eixoVal({ axisLabel: { color: T.texto3, fontSize: 12, fontFamily: FONTE_NUM, formatter: function (v) { return X.modo === 'rs' ? fmt(v, 2) : fmt(v, 0) + '%'; } } }),
+      yAxis: eixoCat(l.map(function (x) { return x.cod; }), { inverse: true, axisLine: { show: false }, axisLabel: { color: T.texto2, fontSize: 12 } }),
       tooltip: { trigger: 'item', formatter: function (p) { var x = l[p.dataIndex]; return dica(esc(x.cod + ' — ' + x.desc), [['Preço sem impostos', fmtR(x.liquido)], ['Custo de fazer', fmtR(-x.custo)], ['Sobra por peça', '<b>' + fmtR(x.sobra) + '</b>', x.sobra < 0 ? COR_PREJ : COR_LUCRO], ['Margem', fmtP(x.margem, 1)]], podeRota('peca') ? 'Clique para abrir a peça' : ''); } },
       series: [{ type: 'bar', barMaxWidth: 14, cursor: 'pointer', data: l.map(function (x) { var v = X.modo === 'rs' ? x.sobra : x.margem; return { value: Math.round(v * 1e4) / 1e4, itemStyle: { color: x.sobra < 0 ? COR_PREJ : COR_LUCRO, borderRadius: pontaBarra(v, true) } }; }),
-        label: { show: true, position: 'right', color: T.texto2, fontSize: 11, fontFamily: FONTE_NUM, formatter: function (p) { var x = l[p.dataIndex]; return X.modo === 'rs' ? fmtR(x.sobra) : fmtP(x.margem, 0); } } }]
+        label: { show: true, position: 'right', color: T.texto2, fontSize: 12, fontFamily: FONTE_NUM, formatter: function (p) { var x = l[p.dataIndex]; return X.modo === 'rs' ? fmtR(x.sobra) : fmtP(x.margem, 0); } } }]
     }, { click: function (p) { var x = l[p.dataIndex]; if (x && podeRota('peca')) ir('peca', { id: x.cod }); } });
   }
 };
@@ -14216,7 +14747,7 @@ TELAS.peca = {
     var per = PD.periodos(de, hoje, agr), serie = H.serie(f, 'prod', cod, per, hoje);
     serie.forEach(function (s) { s.preco = precoMedioEm(f.naData(s.data), cod); });
     S._peca = { dg: dg, dp: dp, marcas: pt.datas, de: de, ate: hoje, cod: cod };
-    h += cartaoGrafico({ id: 'gPcHist', titulo: 'Como o custo mudou', sub: 'Desde ' + fmtData(de) + '. Cada ponto é um dia em que o custo mudou: clique nele para ver a mudança. Clique na linha para ver a conta do custo naquela data. Ctrl + roda do mouse (ou pinça) aproxima.', altura: 300, tipos: ['degraus', 'linha'],
+    h += cartaoGrafico({ id: 'gPcHist', titulo: 'Como o custo mudou', sub: 'Desde ' + fmtData(de) + '. Cada ponto é um dia em que o custo mudou: clique nele para ver a mudança. Clique na linha para ver a conta do custo naquela data. Ctrl + roda do mouse (ou pinça) aproxima.', altura: 300, tipos: ['degraus', 'linha'], janela: true, acoes: periodosGrafico('gPcHist', inicioComValor([dg], de, hoje), hoje),
       tabela: function () { return '<table><thead><tr><th>Dia</th><th class="r">Custo</th><th class="r">Mudança</th><th>Por quê</th></tr></thead><tbody>' + pt.datas.slice().reverse().map(function (m) { return '<tr><td>' + fmtData(m.data) + '</td><td class="r">' + fmtR(valorNoDia(dg, m.data)) + '</td><td class="r">' + sinalR(m.delta) + '</td><td>' + esc(textoEventosDia(m.eventos) || 'mudança do calendário') + '</td></tr>'; }).join('') + '</tbody></table>'; } });
     h += '<section class="tbl-box" id="pcSerie"><h3>Custo por período<span class="dir">' + seg('pcAgr', [['mes', 'Mês'], ['tri', 'Trimestre'], ['ano', 'Ano']], agr) + '</span></h3><div class="tbl-scroll"><table><thead><tr><th>Período</th><th class="r">Custo no fim do período</th><th class="r">Variação</th><th class="r">Preço médio das tabelas</th><th class="r">Mudanças</th></tr></thead><tbody>' +
       serie.slice().reverse().map(function (s) { return '<tr><td>' + esc(s.rotulo) + (s.data < s.fim ? ' <span class="muted">até ' + fmtDiaMes(s.data) + '</span>' : '') + '</td><td class="r"><b>' + (s.valor === null ? '—' : orig(fmtR(s.valor), od('custo', cod, s.data))) + '</b></td><td class="r">' + (s.variacao === null ? '<span class="muted">—</span>' : setaVar(s.variacao)) + '</td><td class="r">' + (s.preco ? orig(fmtR(s.preco), od('preco', cod, s.data, 'preco')) : '—') + '</td><td class="r">' + (s.mudancas.length || '<span class="muted">—</span>') + '</td></tr>'; }).join('') + '</tbody></table></div><div class="hint">“Mudanças” conta as mudanças da própria peça (composição, preço, molde). As de matéria-prima, pessoas e setores aparecem no gráfico e em “Por que mudou”.</div></section>';
@@ -14232,29 +14763,30 @@ TELAS.peca = {
     if (S._pcCasc && verGrafico('gPcCascata')) { var anim = S._pcAnim !== S._nav; S._pcAnim = S._nav; graficoCascataPassos('gPcCascata', S._pcCasc, { animar: anim, base: S._pcCasc[0].v, fmtV: fmtR, rotPct: 'do preço', rotBase: 'Do preço' }); }
     montarLucroDaPeca();
     var X = S._peca; if (!X || !verGrafico('gPcHist')) return;
-    var T = temaGrafico(), tipo = tipoGrafico('gPcHist', 'degraus');
+    var T = temaGrafico(), tipo = tipoGrafico('gPcHist', 'degraus'), ini = inicioComValor([X.dg], X.de, X.ate);
     var marcas = X.marcas.map(function (m) { return { value: [m.data, Math.round(valorNoDia(X.dg, m.data) * 1e6) / 1e6], m: m }; });
     var porData = {}; X.marcas.forEach(function (m) { porData[m.data] = m; });
     var g = grafico('gPcHist', {
       legend: legendaG(['Custo de fazer', 'Preço médio das tabelas', 'Mudanças']),
-      grid: { left: 8, right: 16, top: 34, bottom: 48, containLabel: true },
-      xAxis: { type: 'time', min: X.de, max: X.ate, axisLine: { lineStyle: { color: T.eixo } }, axisTick: { show: false }, axisLabel: { color: T.texto3, fontSize: 11, hideOverlap: true, formatter: function (v) { var d = new Date(v); return MESES_ABR[d.getMonth()] + '/' + String(d.getFullYear()).slice(2); } }, splitLine: { show: false } },
-      yAxis: eixoVal({ scale: true, axisLabel: { color: T.texto3, fontSize: 11, formatter: function (v) { return 'R$ ' + fmt(v, v < 10 ? 2 : 0); } } }),
-      dataZoom: zoomTempo(),
+      grid: { left: 8, right: 16, top: 34, bottom: baseNav(), containLabel: true },
+      xAxis: { type: 'time', min: ini, max: X.ate, axisLine: { lineStyle: { color: T.eixo } }, axisTick: { show: false }, axisLabel: { color: T.texto3, fontSize: 12, hideOverlap: true, formatter: rotuloEixoTempo }, splitLine: { show: false } },
+      yAxis: eixoVal({ scale: true, axisLabel: { color: T.texto3, fontSize: 12, formatter: (function (c) { return function (v) { return 'R$ ' + fmt(v, Math.max(c, v < 10 ? 2 : 0)); }; })(casasEixo([X.dg, X.dp])) } }),
+      dataZoom: zoomTempo(janelaGrafico('gPcHist', ini, X.ate)),
       tooltip: { trigger: 'axis', axisPointer: cruz(true), formatter: function (ps) {
         if (!ps || !ps.length) return '';
         var d = isoDe(ps[0].axisValue), m = porData[d], c = valorAte(X.dg, d), pr = valorAte(X.dp, d);
         var y = pr ? numerosPeca(X.cod, d) : null;
-        return dica(fmtData(d), [['Custo de fazer', '<b>' + fmtR(c) + '</b>', PAL[0]], ['Preço médio das tabelas', pr ? fmtR(pr) : '—', PAL[2]], y && y.sobra !== null ? ['Sobra por peça', fmtR(y.sobra)] : null, m ? ['Mudou neste dia', sinalR(m.delta)] : null],
+        return dica(fmtData(d), [['Custo de fazer', '<b>' + fmtR(c) + '</b>', PAL[0]], ['Preço médio das tabelas', pr ? fmtR(pr) : '—', PAL[2]], y && y.sobra !== null ? ['Sobra por peça', fmtR(y.sobra)] : null, y && y.margem !== null ? ['Margem', '<b>' + fmtP(y.margem, 1) + '</b> <span class="muted">do preço sem impostos</span>'] : null, m ? ['Mudou neste dia', sinalR(m.delta)] : null],
           m ? esc(textoEventosDia(m.eventos) || 'Mudança do calendário (dias úteis do mês)') : 'Clique na linha para ver a conta nesta data');
       } },
       series: [
-        comoTipo({ name: 'Custo de fazer', data: diarioH(X.dg, X.de, X.ate), showSymbol: false, lineStyle: { width: 2, color: PAL[0] }, itemStyle: { color: PAL[0] } }, tipo),
-        comoTipo({ name: 'Preço médio das tabelas', data: diarioH(X.dp, X.de, X.ate), showSymbol: false, lineStyle: { width: 2, color: PAL[2], type: 'dashed' }, itemStyle: { color: PAL[2] } }, tipo),
+        comoTipo({ name: 'Custo de fazer', data: diarioH(X.dg, ini, X.ate), showSymbol: false, lineStyle: { width: 2, color: PAL[0] }, itemStyle: { color: PAL[0] } }, tipo),
+        comoTipo({ name: 'Preço médio das tabelas', data: diarioH(X.dp, ini, X.ate), showSymbol: false, lineStyle: { width: 2, color: PAL[2], type: 'dashed' }, itemStyle: { color: PAL[2] } }, tipo),
         { name: 'Mudanças', type: 'scatter', data: marcas, symbolSize: 8, cursor: 'pointer', itemStyle: { color: PAL[0], borderColor: T.sup, borderWidth: 1.5 }, z: 5 }
       ]
     }, { click: function (p) { var m = p.seriesIndex === 2 && p.data && p.data.m; if (m && m.eventos.length && podeRota('historico')) abrirRastro(m.eventos[0].id, m.eventos.map(function (e) { return e.id; })); } });
     cliqueNaLinha(g, function (d, si) { abrirOrigem(si === 1 ? od('preco', X.cod, d, 'preco') : od('custo', X.cod, d)); }, [0, 1]);
+    ligarJanelaG(g, 'gPcHist', ini, X.ate);
   }
 };
 // faturamento e margem por hora: o que a peça rende em cada hora da etapa mais lenta, e a posição dela entre as peças
@@ -14288,6 +14820,7 @@ function passosCascataPeca(cod, D) {
 }
 function valorNoDia(pts, d) { var v = null; pts.forEach(function (p) { if (p.data <= d) v = p.valor; }); return v === null ? 0 : v; }
 ACOES.pcCompleta = function () { S.aba.pcCompleta = S.aba.pcCompleta === 'sim' ? 'nao' : 'sim'; renderPainel(); };
+ACOES.pcVerRuins = function () { S.filtros.pcRuins = true; renderPainel(); var t = $('#painel .tbl-pecas'); if (t) try { t.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) { t.scrollIntoView(); } };
 ACOES.pcVerConta = function () { S.aba.pcConta = S.aba.pcConta === 'sim' ? 'nao' : 'sim'; renderPainel(); };
 // a ponte entre duas datas em frases: o total, por tipo de gasto e por dia (os maiores)
 function htmlPorQue(f, cod, A, B) {
@@ -14322,7 +14855,7 @@ function barrasOuLinha(tipo, nome, vals, opac, estreito, larg) {
   var T = temaGrafico(), arred = vals.map(function (v) { return Math.round(v); });
   if (tipo === 'linha') return { name: nome, type: 'line', data: arred, showSymbol: true, symbol: 'circle', symbolSize: 7, smooth: 0.25, cursor: 'pointer', lineStyle: { width: 2, color: corAcima(arred, 1) }, itemStyle: { color: function (p) { return p.value < 0 ? COR_PREJ : COR_LUCRO; } }, areaStyle: { color: corAcima(arred, 0.1) } };
   return { name: nome, type: 'bar', barMaxWidth: larg || 34, cursor: 'pointer', data: arred.map(function (v, i) { return { value: v, itemStyle: { color: v < 0 ? COR_PREJ : COR_LUCRO, borderRadius: pontaBarra(v), opacity: opac ? opac[i] : 1 } }; }),
-    label: { show: !estreito && vals.length <= 14, position: 'top', color: T.texto2, fontSize: 10.5, formatter: function (p) { return compactoCurto(p.value); } } };
+    label: { show: !estreito && vals.length <= 14, position: 'top', color: T.texto2, fontSize: 11.5, formatter: function (p) { return compactoCurto(p.value); } } };
 }
 TELAS['lucro-periodo'] = {
   render: function () {
@@ -14370,8 +14903,8 @@ TELAS['lucro-periodo'] = {
     serie.markPoint = marcasNasBarras(gs, gs.map(function (g) { return Math.round(g.lucro); }), porP);
     var dz = zoomCategorias(gs.length, estreito ? 8 : 14);
     grafico('gLcPer', {
-      grid: { left: 8, right: 12, top: 22, bottom: dz ? 48 : 6, containLabel: true },
-      xAxis: eixoCat(gs.map(function (g) { return g.rotulo + (g.fim < perDe(g.ini, X.agr).fim ? '\naté ' + fmtDiaMes(g.fim) : ''); }), { boundaryGap: tipo === 'barras', axisLabel: { color: temaGrafico().texto3, fontSize: 11.5, lineHeight: 14, hideOverlap: true } }), yAxis: eixoVal(),
+      grid: { left: 8, right: 12, top: 22, bottom: dz ? baseNav(true) : 6, containLabel: true },
+      xAxis: eixoCat(gs.map(function (g) { return g.rotulo + (g.fim < perDe(g.ini, X.agr).fim ? '\naté ' + fmtDiaMes(g.fim) : ''); }), { boundaryGap: tipo === 'barras', axisLabel: { color: temaGrafico().texto3, fontSize: 12, lineHeight: 14, hideOverlap: true } }), yAxis: eixoVal(),
       dataZoom: dz,
       tooltip: { trigger: 'axis', axisPointer: cruz(false), formatter: function (ps) { var g = gs[ps[0].dataIndex], nm = (porP[g.chave] || []).length; return dica(esc(g.rotulo), [['Faturamento estimado', fmtR0(g.receitaBruta)], ['Impostos', fmtR0(-g.impostos)], ['Custo de fazer', fmtR0(-g.custo)], ['Lucro', '<b>' + fmtR0(g.lucro) + '</b>', g.lucro < 0 ? COR_PREJ : COR_LUCRO], g.margem !== null ? ['Margem', fmtP(g.margem, 1)] : null, nm ? ['Mudanças no período', String(nm)] : null], 'Clique para escolher este período'); } },
       series: [serie]
@@ -14513,10 +15046,10 @@ function montarLucroPecas() {
   var l = X.barras.slice().reverse(), T = temaGrafico();
   grafico('gLcPecas', {
     grid: { left: 8, right: 64, top: 6, bottom: 6, containLabel: true },
-    xAxis: eixoVal(), yAxis: eixoCat(l.map(function (x) { return x.cod; }), { axisLine: { show: false }, axisLabel: { color: T.texto2, fontSize: 11 } }),
+    xAxis: eixoVal(), yAxis: eixoCat(l.map(function (x) { return x.cod; }), { axisLine: { show: false }, axisLabel: { color: T.texto2, fontSize: 12 } }),
     tooltip: { trigger: 'item', formatter: function (p) { var x = l[p.dataIndex]; return dica(esc(x.cod + ' — ' + x.desc), [['Peças boas', fmtQ(x.boas) + (x.refugo ? ' <span class="muted">(+' + fmtQ(x.refugo) + ' de refugo)</span>' : '')], ['Faturamento sem impostos', fmtR2(x.fatC)], ['Custo de fazer', fmtR2(-x.custoC)], ['Lucro bruto', '<b>' + fmtR2(x.lucroC) + '</b>', x.lucro < 0 ? COR_PREJ : COR_LUCRO], ['Lucro por peça', x.porPeca === null ? '—' : fmtR(x.porPeca)], ['Margem', x.margem === null ? '—' : fmtP(x.margem, 1)]], podeRota('peca') ? 'Clique para abrir a peça' : ''); } },
     series: [{ type: 'bar', barMaxWidth: 18, cursor: 'pointer', data: l.map(function (x) { return { value: Math.round(x.lucro * 100) / 100, itemStyle: { color: x.lucro < 0 ? COR_PREJ : COR_LUCRO, borderRadius: pontaBarra(x.lucro, true) } }; }),
-      label: { show: true, position: 'right', color: T.texto2, fontSize: 10.5, formatter: function (p) { return compactoCurto(p.value); } } }]
+      label: { show: true, position: 'right', color: T.texto2, fontSize: 11.5, formatter: function (p) { return compactoCurto(p.value); } } }]
   }, { click: function (p) { var x = l[p.dataIndex]; if (x && podeRota('peca')) ir('peca', { id: x.cod }); } });
 }
 ACOES.lpOrdem = function (el) { var k = el.dataset.k; if ((S.filtros.lpOrdem || 'lucro') === k) S.filtros.lpDir = S.filtros.lpDir === 'asc' ? 'desc' : 'asc'; else { S.filtros.lpOrdem = k; S.filtros.lpDir = k === 'cod' ? 'asc' : 'desc'; } renderPainel(); };
@@ -14565,7 +15098,7 @@ function montarLucroDaPeca() {
   var rs = X.rows, tipo = tipoGrafico('gPcLucro', 'barras'), estreito = window.innerWidth < 700, dz = zoomCategorias(rs.length, estreito ? 8 : 14);
   var serie = barrasOuLinha(tipo, 'Lucro bruto', rs.map(function (r) { return r.lucro; }), null, true, 34);
   grafico('gPcLucro', {
-    grid: { left: 8, right: 12, top: 18, bottom: dz ? 48 : 6, containLabel: true },
+    grid: { left: 8, right: 12, top: 18, bottom: dz ? baseNav(true) : 6, containLabel: true },
     xAxis: eixoCat(rs.map(function (r) { return r.rotulo; }), { boundaryGap: tipo === 'barras' }), yAxis: eixoVal(), dataZoom: dz,
     tooltip: { trigger: 'axis', axisPointer: cruz(false), formatter: function (ps) { var r = rs[ps[0].dataIndex]; if (!r.boas && !r.refugo) return dica(esc(r.rotulo), [['Sem produção', '']]); return dica(esc(r.rotulo), [['Peças boas', fmtQ(r.boas)], ['Faturamento sem impostos', fmtR2(r.fat)], ['Custo de fazer', fmtR2(-r.custo)], ['Lucro bruto', '<b>' + fmtR2(r.lucro) + '</b>', r.lucro < 0 ? COR_PREJ : COR_LUCRO], ['Lucro por peça', r.porPeca === null ? '—' : fmtR(r.porPeca)], ['Margem', r.margem === null ? '—' : fmtP(r.margem, 1)], r.ids.length ? ['Mudanças no período', String(r.ids.length)] : null], podeRota('lucro-periodo') ? 'Clique para ver todas as peças do período' : ''); } },
     series: [serie]
@@ -14616,12 +15149,21 @@ function fmtVH(tipo, v) {
   if (tipo === 'func' || tipo === 'setor') return fmtR2(v);
   return fmtPreciso(v);
 }
-function fmtEixoH(tipo) {
+function fmtEixoH(tipo, casasMin) {
+  casasMin = casasMin || 0;
   return function (v) {
-    if (tipo === 'cfg') return fmt(v, 1) + '%';
+    if (tipo === 'cfg') return fmt(v, Math.max(1, casasMin)) + '%';
     var a = Math.abs(v);
-    return 'R$ ' + (a >= 1e4 ? compactoCurto(v) : fmt(v, a >= 10 ? 0 : a >= 1 ? 2 : a >= 0.01 ? 3 : 5));
+    return 'R$ ' + (a >= 1e4 && !casasMin ? compactoCurto(v) : fmt(v, Math.max(casasMin, a >= 10 ? 0 : a >= 1 ? 2 : a >= 0.01 ? 3 : 5)));
   };
+}
+// as casas do eixo pela faixa dos valores: um gráfico que vai de 25,8 a 27,1 mostra 26,0 26,5 27,0 (e não 26, 26, 27)
+function casasEixo(listas) {
+  var mn = Infinity, mx = -Infinity;
+  listas.forEach(function (pts) { (pts || []).forEach(function (p) { var v = p && p.valor !== undefined ? p.valor : Array.isArray(p) ? p[1] : null; if (v !== null && v !== undefined && isFinite(v)) { if (v < mn) mn = v; if (v > mx) mx = v; } }); });
+  var passo = (mx - mn) / 5;
+  if (!isFinite(passo) || passo <= 0) return 0;
+  return passo >= 2 ? 0 : passo >= 0.2 ? 1 : passo >= 0.02 ? 2 : 3;
 }
 function isoDe(ts) { var d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 function arred6(v) { return v === null || v === undefined ? null : Math.round(v * 1e8) / 1e8; }
@@ -14858,7 +15400,7 @@ function blocoHistorico(tipo, refs, id, opts) {
   // gráfico
   var nMarcas = 0; X.itens.forEach(function (it) { it.series.forEach(function (s) { nMarcas += s.marcas.length; }); });
   if (secH === 'grafico')
-  h += cartaoGrafico({ id: 'g' + id, titulo: 'Como o valor mudou', sub: 'Desde ' + fmtData(X.de) + '. Cada ponto é uma mudança (' + nMarcas + '); clique num ponto para ver a rastreabilidade dela e na linha para ver de onde vem o valor naquela data. Use a barra de baixo (ou Ctrl + roda do mouse) para escolher o período.', altura: 320, acoes: mudar, tipos: ['degraus', 'linha'],
+  h += cartaoGrafico({ id: 'g' + id, titulo: 'Como o valor mudou', sub: 'Desde ' + fmtData(X.de) + '. Cada ponto é uma mudança (' + nMarcas + '); clique num ponto para ver a rastreabilidade dela e na linha para ver de onde vem o valor naquela data. Ctrl + roda do mouse (ou pinça) aproxima.', altura: 320, janela: true, acoes: periodosGrafico('g' + id, inicioComValor(X.itens.reduce(function (a, it) { return a.concat(it.series.map(function (s) { return s.pts; })); }, []), X.de, X.ate), X.ate) + mudar, tipos: ['degraus', 'linha'],
     rotulo: 'Gráfico em degraus do valor desde ' + fmtData(X.de),
     tabela: function () { return '<table>' + cabecalhoMud(false) + '<tbody>' + X.linhas.slice().sort(function (a, b) { return a.desde < b.desde ? 1 : -1; }).map(function (l) { return linhaMudH(l, atribRastro(l, TIPO_HIST_EV[tipo], X.itens[l.i] ? X.itens[l.i].ref : '')); }).join('') + '</tbody></table>'; } });
   // tabela das mudanças
@@ -14887,15 +15429,86 @@ function diarioH(pts, de, ate) {
   }
   return res;
 }
+// rótulo do eixo de datas: no primeiro dia do mês, o mês ("nov/26"); nos outros (período curto ou aproximado), o dia ("05/nov")
+function rotuloEixoTempo(v) { var d = new Date(v); return d.getDate() === 1 ? MESES_ABR[d.getMonth()] + '/' + String(d.getFullYear()).slice(2) : String(d.getDate()).padStart(2, '0') + '/' + MESES_ABR[d.getMonth()]; }
+// o gráfico começa onde o valor começa (com uma folga antes): um item cadastrado em nov/26 não abre com dois anos vazios
+function inicioComValor(listas, de, ate) {
+  var ini = null;
+  listas.forEach(function (pts) { for (var k = 0; k < (pts || []).length; k++) if (pts[k].valor !== null && pts[k].valor !== undefined) { if (ini === null || pts[k].data < ini) ini = pts[k].data; break; } });
+  if (ini === null || ini <= de) return de;
+  var dias = Math.round((Date.parse(ate) - Date.parse(ini)) / 864e5), r = somaDias(ini, -Math.max(3, Math.round(dias * 0.06)));
+  return r < de ? de : r;
+}
+// a mudança em vigor na data, em palavras (sem "de — para" quando o item passou a existir ali)
+function textoMarcaH(X, m) {
+  if (m.era === null || m.era === undefined) return 'Vale desde ' + fmtData(m.data) + ' (quando passou a existir)';
+  if (m.passou === null || m.passou === undefined) return 'Deixou de valer em ' + fmtData(m.data) + ' (era ' + X.fmt(m.era) + ')';
+  var p = pctH(m.era, m.passou);
+  return (m.passou > m.era ? 'Subiu' : 'Caiu') + ' em ' + fmtData(m.data) + ': de ' + X.fmt(m.era) + ' para ' + X.fmt(m.passou) + (p !== null ? ' (' + sinalP(p, 1) + ')' : '');
+}
+// quanto de uma matéria-prima cada peça gasta por peça boa (com o refugo, pelas fórmulas e pelos semi-acabados): o próprio
+// motor diz, pela diferença no custo da peça quando o valor dela sobe (a conta é linear). Guardado no trecho do registro
+function consumoMpEm(tr, cod) {
+  var ctx = tr && tr.ctx; if (!ctx || !ctx.mpVal[cod]) return [];
+  tr._consMp = tr._consMp || {};
+  if (tr._consMp[cod]) return tr._consMp[cod];
+  var D = 1000, c2 = Object.assign({}, ctx, { mpVal: Object.assign({}, ctx.mpVal), custos: {}, visitando: {}, vendas: {} }), forms = [], usa = {}, res = [];
+  c2.mpVal[cod] = Object.assign({}, ctx.mpVal[cod], { valor: ctx.mpVal[cod].valor + D });
+  (ctx.emp.mps || []).forEach(function (x) { if (M.ehMistura(x) && x.mist.some(function (c) { return c && c.mp === cod; })) { c2.mpVal[x.cod] = M.valorMistura(x, c2, ctx.emp); forms.push(x.cod); } });
+  // só as peças que usam: direto, pelos semi-acabados ou pelas fórmulas que levam a matéria-prima
+  [cod].concat(forms).forEach(function (r) { var l = M.localizar(ctx, 'MP', r); l.diretos.forEach(function (x) { usa[x.prod] = 1; }); l.indiretos.forEach(function (x) { usa[x.prod] = 1; }); });
+  var val = ctx.mpVal[cod].valor;
+  Object.keys(usa).forEach(function (p) {
+    var pr = ctx.prod[p]; if (!pr || pr.tipo !== 'PA' || pr.situacao === 'inativo') return;
+    var a = M.custoProduto(ctx, p), b = M.custoProduto(c2, p); if (!a || !b || a.erro || b.erro) return;
+    var q = (b.total - a.total) / D; if (!(q > 1e-9)) return;
+    res.push({ prod: p, consumo: q, custoMp: q * val, total: a.total, peso: a.total > 0 ? q * val / a.total * 100 : 0 });
+  });
+  res.sort(function (x, y) { return y.peso - x.peso; });
+  return (tr._consMp[cod] = res);
+}
+// a dica da matéria-prima: a conta do custo naquela data e o impacto dele nas peças (quanto do custo de cada peça é ela); na
+// mudança que pôs o valor em vigor, quanto ela mexeu no custo e na margem da peça mais afetada. Uma vez por trecho
+function dicaMpH(X, ref, m, d) {
+  var tr = trEm(d), k = ref + '|' + (tr.ini || '-') + '|' + (m ? m.data : '');
+  X._dica = X._dica || {};
+  if (X._dica[k]) return X._dica[k];
+  var r = { linhas: [], notas: [] }, v = tr.ctx && tr.ctx.mpVal[ref];
+  if (!v) return (X._dica[k] = r);
+  if (v.origem === 'mistura') r.linhas.push(['Fórmula: custo da receita ÷ o que ela rende', '', null, 'dica-sub']);
+  else if (v.origem === 'manual') r.linhas.push(['Custo líquido digitado no cadastro', '', null, 'dica-sub']);
+  else if (Array.isArray(v.detalhe)) v.detalhe.forEach(function (x, i) {
+    if (x.info || !isFinite(x.valor) || Math.abs(x.valor) < 1e-12) return;
+    r.linhas.push([esc(x.rotulo), (i && x.valor < 0 ? '−' : i ? '+' : '') + fmtPreciso(Math.abs(x.valor)), null, 'dica-sub']);
+  });
+  var cons = consumoMpEm(tr, ref);
+  if (cons.length) {
+    r.linhas.push(['Peso no custo das peças', '', null, 'dica-sec']);
+    cons.slice(0, 3).forEach(function (c) { r.linhas.push([esc(c.prod), '<b>' + fmt(c.peso, 0) + '%</b> <span class="muted">' + fmtR(c.custoMp) + ' de ' + fmtR(c.total) + '</span>', null, 'dica-sub']); });
+    if (cons.length > 3) r.notas.push('Usada em ' + cons.length + ' peças: acima, as 3 em que ela pesa mais');
+  } else r.notas.push('Nenhuma peça usa nesta data');
+  // a mudança que pôs o valor em vigor: o efeito dela (só dela) no custo e na margem da peça mais afetada
+  if (m && m.era !== null && m.era !== undefined && m.passou !== null && m.passou !== undefined) {
+    var dv = m.passou - m.era, cm = consumoMpEm(trEm(m.data), ref);
+    if (cm.length && Math.abs(dv) > 1e-12) {
+      var top = cm.slice().sort(function (a, b) { return Math.abs(b.consumo * dv) / (b.total || 1) - Math.abs(a.consumo * dv) / (a.total || 1); })[0];
+      var y1 = numerosPeca(top.prod, m.data), dm = y1 && y1.liquido > 0 ? -top.consumo * dv / y1.liquido * 100 : null;
+      r.notas.push('Na mudança de ' + fmtData(m.data) + ': ' + (dv > 0 ? 'encareceu ' : 'baratou ') + cm.length + (cm.length === 1 ? ' peça' : ' peças') + '; na ' + esc(top.prod) + ', ' + sinalR(top.consumo * dv) + ' por peça' +
+        (dm !== null ? ' e ' + (dm > 0 ? '+' : '−') + fmt(Math.abs(dm), 1) + ' p.p. de margem' : ''));
+    }
+  }
+  return (X._dica[k] = r);
+}
 function graficoHistorico(id) {
   var X = S._hb && S._hb[id], T = temaGrafico(); if (!X) return;
   if (!verGrafico('g' + id) || !document.getElementById('g' + id)) { if (X.marcaData) destacarPorData(id, X.marcaData); return; }
   var series = [], legenda = [], estreito = window.innerWidth < 700, tipoG = tipoGrafico('g' + id, 'degraus'), mapa = {};
+  var ini = inicioComValor(X.itens.reduce(function (a, it) { return a.concat(it.series.map(function (s) { return s.pts; })); }, []), X.de, X.ate);
   X.itens.forEach(function (it) {
     it.series.forEach(function (s) {
       legenda.push(s.rotulo);
       mapa[series.length] = { ref: it.ref, s: s };
-      series.push(comoTipo({ name: s.rotulo, data: diarioH(s.pts, X.de, X.ate), showSymbol: false, connectNulls: false,
+      series.push(comoTipo({ name: s.rotulo, data: diarioH(s.pts, ini, X.ate), showSymbol: false, connectNulls: false,
         lineStyle: { width: 2, color: s.cor, type: s.tracejado ? 'dashed' : 'solid' }, itemStyle: { color: s.cor }, emphasis: { disabled: true } }, tipoG));
       series.push({ name: s.rotulo, type: 'scatter', data: s.marcas.filter(function (m) { return m.passou !== null; }).map(function (m) { return { value: [m.data, arred6(m.passou)], k: m.k }; }),
         symbolSize: estreito ? 8 : 9, cursor: 'pointer', itemStyle: { color: s.cor, borderColor: T.sup, borderWidth: 1.5 }, z: 5 });
@@ -14903,28 +15516,30 @@ function graficoHistorico(id) {
   });
   // o período escolhido no topo, como uma faixa clara atrás das linhas (só no Histórico)
   if (id === 'hi' && series[0]) {
-    var px = perAtual(), a0 = px.ini < X.de ? X.de : px.ini, a1 = px.fim > X.ate ? X.ate : px.fim;
+    var px = perAtual(), a0 = px.ini < ini ? ini : px.ini, a1 = px.fim > X.ate ? X.ate : px.fim;
     if (a0 <= a1) series[0].markArea = { silent: true, itemStyle: { color: 'rgba(' + corTok('--acc-rgb', '79,85,214') + ',.1)' }, label: { show: false }, data: [[{ xAxis: a0 }, { xAxis: a1 }]] };
   }
   var marcasDe = function (s, d) { var u = null; s.marcas.forEach(function (m) { if (m.data <= d) u = m; }); return u; };
   var g = grafico('g' + id, {
     legend: legendaG(legenda),
-    grid: { left: 8, right: 18, top: legenda.length > 1 ? 34 : 14, bottom: 48, containLabel: true },
-    xAxis: { type: 'time', min: X.de, max: X.ate, splitNumber: estreito ? 3 : 7, axisLine: { lineStyle: { color: T.eixo } }, axisTick: { show: false }, splitLine: { show: false },
-      axisLabel: { color: T.texto3, fontSize: 11, hideOverlap: true, formatter: function (v) { var d = new Date(v); return MESES_ABR[d.getMonth()] + '/' + String(d.getFullYear()).slice(2); } } },
-    yAxis: eixoVal({ scale: true, axisLabel: { color: T.texto3, fontSize: 11, formatter: fmtEixoH(X.tipo) } }),
-    dataZoom: zoomTempo(),
+    grid: { left: 8, right: 18, top: legenda.length > 1 ? 34 : 14, bottom: baseNav(), containLabel: true },
+    xAxis: { type: 'time', min: ini, max: X.ate, splitNumber: estreito ? 3 : 7, axisLine: { lineStyle: { color: T.eixo } }, axisTick: { show: false }, splitLine: { show: false },
+      axisLabel: { color: T.texto3, fontSize: 12, hideOverlap: true, formatter: rotuloEixoTempo } },
+    yAxis: eixoVal({ scale: true, axisLabel: { color: T.texto3, fontSize: 12, formatter: fmtEixoH(X.tipo, casasEixo(X.itens.reduce(function (a, it) { return a.concat(it.series.map(function (s) { return s.pts; })); }, []))) } }),
+    dataZoom: zoomTempo(janelaGrafico('g' + id, ini, X.ate)),
     tooltip: { trigger: 'axis', axisPointer: cruz(true), formatter: function (ps) {
       if (!ps || !ps.length) return '';
-      var d = isoDe(ps[0].axisValue), linhas = [], notas = [];   // as linhas têm um ponto por dia: a dica fica no dia apontado
+      var d = isoDe(ps[0].axisValue), linhas = [], notas = [], so1 = X.itens.length === 1 && X.itens[0].series.length === 1;   // as linhas têm um ponto por dia: a dica fica no dia apontado
       X.itens.forEach(function (it) {
         it.series.forEach(function (s) {
           var v = valorAte(s.pts, d), m = marcasDe(s, d);
           linhas.push([esc(s.rotulo), '<b>' + X.fmt(v) + '</b>', s.cor]);
-          if (m) notas.push((legenda.length > 1 ? esc(s.rotulo) + ': ' : '') + 'desde ' + fmtData(m.data) + ', de ' + X.fmt(m.era) + ' para ' + X.fmt(m.passou) + (pctH(m.era, m.passou) !== null ? ' (' + sinalP(pctH(m.era, m.passou), 1) + ')' : ''));
+          if (m) notas.push((legenda.length > 1 ? esc(s.rotulo) + ': ' : '') + textoMarcaH(X, m));
+          // uma matéria-prima sozinha no gráfico: a conta do custo e o impacto dele nas peças que usam
+          if (so1 && X.tipo === 'mp' && v !== null) { var ex = dicaMpH(X, it.ref, m, d); linhas = linhas.concat(ex.linhas); notas = notas.concat(ex.notas); }
         });
       });
-      return dica(fmtData(d) + (d > X.hoje ? ' (programado)' : ''), linhas, (notas.join('<br>') || 'Sem mudança até esta data') + '<br><span class="muted">Clique na linha para ver de onde vem o valor</span>');
+      return dica(fmtData(d) + (d > X.hoje ? ' (programado)' : ''), linhas, (notas.join('<br>') || 'Sem mudança até esta data') + '<br><span class="muted">Clique na linha para ver a conta nesta data' + (X.tipo === 'mp' ? '; no ponto, a mudança e o efeito no lucro' : '') + '</span>');
     } },
     series: series
   }, { click: function (p) {
@@ -14934,6 +15549,7 @@ function graficoHistorico(id) {
     if (r) abrirRastro(r.dataset.id, (r.dataset.ids || '').split(','));
   } });
   cliqueNaLinha(g, function (d, si) { var m = mapa[si]; if (m) abrirOrigem(origemSerieH(X.tipo, m.ref, m.s, d)); }, Object.keys(mapa).map(Number));
+  ligarJanelaG(g, 'g' + id, ini, X.ate);
   if (X.marcaData) destacarPorData(id, X.marcaData);
 }
 function destacarLinha(id, k, semRolar) {
@@ -16143,7 +16759,7 @@ function vistaComparar() {
   var nM = X.reduce(function (s, x) { return s + x.marcas.length; }, 0);
   h += cartaoGrafico({ id: 'gCmp', titulo: modo === 'valor' ? 'Valor de cada item (' + listaUn[0] + ')' : modo === 'indice' ? 'Índice: cada item começa em 100 em ' + fmtData(P.de) : 'Variação desde ' + fmtData(P.de),
     sub: X.length + (X.length === 1 ? ' item' : ' itens') + ', ' + nM + (nM === 1 ? ' mudança' : ' mudanças') + ' no período. Passe o mouse para ver todos na mesma data; clique na legenda para esconder um; clique num ponto para ver a mudança e numa linha para ver de onde vem o valor. Ctrl + roda do mouse (ou pinça) aproxima.',
-    altura: window.innerWidth < 700 ? 300 : 380, tipos: ['degraus', 'linha'], rotulo: 'Comparação de ' + X.length + ' itens',
+    altura: window.innerWidth < 700 ? 300 : 380, tipos: ['degraus', 'linha'], janela: true, rotulo: 'Comparação de ' + X.length + ' itens',
     tabela: function () { return tabelaCmp(X, modo, P, false); }, csv: function () { return csvCmp(X, modo, P); } });
   h += '<section class="tbl-box" id="cmpTabelaBox"><h3>Lado a lado<span class="dir muted">' + fmtData(P.de) + ' → ' + fmtData(P.ate) + '</span></h3><div class="tbl-scroll">' + tabelaCmp(X, modo, P, true) + '</div>' +
     '<div class="hint">Valor no início e no fim: o valor que valia em cada data, na unidade do item. Variação: do primeiro valor no período ao último. Clique num valor para ver de onde ele vem; em “Maior mudança”, para ver a rastreabilidade dela.</div></section>';
@@ -16177,11 +16793,11 @@ function montarComparar() {
   });
   var g = grafico('gCmp', {
     legend: legendaG(nomes),
-    grid: { left: 8, right: 18, top: nomes.length > 1 ? 34 : 14, bottom: 48, containLabel: true },
+    grid: { left: 8, right: 18, top: nomes.length > 1 ? 34 : 14, bottom: baseNav(), containLabel: true },
     xAxis: { type: 'time', min: C.de, max: C.ate, splitNumber: estreito ? 3 : 7, axisLine: { lineStyle: { color: T.eixo } }, axisTick: { show: false }, splitLine: { show: false },
-      axisLabel: { color: T.texto3, fontSize: 11, hideOverlap: true, formatter: function (v) { var d = new Date(v); return MESES_ABR[d.getMonth()] + '/' + String(d.getFullYear()).slice(2); } } },
-    yAxis: eixoVal({ scale: true, axisLabel: { color: T.texto3, fontSize: 11, formatter: C.modo === 'valor' ? fmtEixoH(C.X[0].t) : C.modo === 'indice' ? function (v) { return fmt(v, 0); } : function (v) { return fmt(v, 0) + '%'; } } }),
-    dataZoom: zoomTempo(),
+      axisLabel: { color: T.texto3, fontSize: 12, hideOverlap: true, formatter: rotuloEixoTempo } },
+    yAxis: eixoVal({ scale: true, axisLabel: { color: T.texto3, fontSize: 12, formatter: C.modo === 'valor' ? fmtEixoH(C.X[0].t) : C.modo === 'indice' ? function (v) { return fmt(v, 0); } : function (v) { return fmt(v, 0) + '%'; } } }),
+    dataZoom: zoomTempo(janelaGrafico('gCmp', C.de, C.ate)),
     tooltip: { trigger: 'axis', axisPointer: cruz(true), formatter: function (ps) {
       if (!ps || !ps.length) return '';
       var d = isoDe(ps[0].axisValue), notas = [];
@@ -16195,6 +16811,7 @@ function montarComparar() {
     series: series
   }, { click: function (p) { if (p.seriesType === 'scatter' && p.data && p.data.ids && p.data.ids.length) abrirRastro(p.data.ids[0], p.data.ids); } });
   cliqueNaLinha(g, function (d, si) { var x = C.X[Math.floor(si / 2)]; if (x) abrirOrigem(origemDoItem(x.t, x.r, d)); }, C.X.map(function (x, i) { return i * 2; }));
+  ligarJanelaG(g, 'gCmp', C.de, C.ate);
 }
 ACOES.cmpModo = function (el) { if (el.disabled) return; S.aba.cmpModo = el.dataset.v; renderPainel(); };
 ACOES.cmpPer = function (el) {
@@ -16310,9 +16927,15 @@ function moldeOrigem(x) {
   var corpo = '';
   if (x.erro) corpo = alerta('err', esc(x.erro));
   else {
-    corpo += '<section class="ra-sec or-num" id="orNum"><div class="or-valor' + (x.valor < 0 ? ' neg' : '') + '" data-total="' + (x.valor === null || x.valor === undefined ? '' : x.valor) + '">' + (x.fval ? x.fval(x.valor) : fmtR2(x.valor)) + '</div>' + (x.oque ? '<p class="or-oque">' + x.oque + '</p>' : '') + '</section>';
-    if (x.linhas && x.linhas.length) corpo += '<section class="ra-sec" id="orConta"><h3>A conta' + (x.dataConta ? '<span class="dir muted">valores de ' + x.dataConta + '</span>' : '') + '</h3>' + (x.intro ? '<p class="ra-intro">' + x.intro + '</p>' : '') +
-      '<div class="tbl-scroll"><table class="ra-tab or-conta"><tbody>' + x.linhas.map(linhaOr).join('') + '</tbody></table></div>' + (x.depois ? '<p class="ra-intro muted or-depois">' + x.depois + '</p>' : '') + '</section>';
+    // a explicação fica recolhida (aberta só quando avisa de um erro na conta)
+    var como = x.oque || x.depois ? '<details class="or-como"' + (/class="neg"/.test(x.oque || '') ? ' open' : '') + '><summary>' + ic('info') + 'Como esta conta funciona</summary>' + (x.oque ? '<p class="or-oque">' + x.oque + '</p>' : '') + (x.depois ? '<p class="or-oque or-depois">' + x.depois + '</p>' : '') + '</details>' : '';
+    corpo += '<section class="ra-sec or-num" id="orNum"><div class="or-valor' + (x.valor < 0 ? ' neg' : '') + '" data-total="' + (x.valor === null || x.valor === undefined ? '' : x.valor) + '">' + (x.fval ? x.fval(x.valor) : fmtR2(x.valor)) + '</div>' + como + '</section>';
+    if (x.linhas && x.linhas.length) {
+      var conta = x.linhas.filter(function (l) { return !l.neutro; }), neutras = x.linhas.filter(function (l) { return l.neutro; });
+      corpo += '<section class="ra-sec" id="orConta"><h3>A conta' + (x.dataConta ? '<span class="dir muted">valores de ' + x.dataConta + '</span>' : '') + '</h3>' + (x.intro ? '<p class="ra-intro">' + x.intro + '</p>' : '') + cascataOr(conta, x.fval) +
+        '<div class="tbl-scroll"><table class="ra-tab or-conta"><tbody>' + conta.map(linhaOr).join('') + '</tbody></table></div>' +
+        (neutras.length ? '<div class="or-neutras" id="orNeutras"><div class="or-neutras-t">Não mexem no custo</div><ul>' + neutras.map(linhaNeutraOr).join('') + '</ul></div>' : '') + '</section>';
+    }
     corpo += x.extra || '';
   }
   return '<div class="ra-fundo" data-a="raFechar"><aside class="ra-painel or-painel" role="dialog" aria-modal="true" aria-label="De onde vem este número" data-pare="1">' +
@@ -16329,6 +16952,32 @@ function linhaOr(l) {
   return '<tr class="' + cls + (l.foco ? ' or-foco' : '') + '"' + (l.soma ? ' data-v="' + l.v + '"' : '') + (l.tot ? ' data-total="' + l.v + '"' : '') + '>' +
     '<td class="or-op">' + esc(l.op || '') + '</td><td class="or-rot">' + (l.cor ? '<i class="or-cor" style="background:' + l.cor + '"></i>' : '') + rot + (l.nota ? '<div class="td-sub muted">' + l.nota + '</div>' : '') + (mud ? '<div class="or-muds">' + mud + '</div>' : '') + '</td>' +
     '<td class="r nw">' + (l.tot || l.foco ? '<b>' + val + '</b>' : val) + '</td></tr>';
+}
+// a conta em degraus: cada parcela sai de onde a anterior parou; subtotais e o resultado são barras inteiras (do zero).
+// Só para contas que somam (parcelas e um resultado); as outras ficam só na tabela. Cor: o tipo de gasto quando a linha
+// tem um; senão "+" e "−" em cores opostas e os totais em cinza
+function cascataOr(ls, fval) {
+  var ps = ls.filter(function (l) { return (l.soma || l.sub || l.tot) && isFinite(l.v); });
+  if (ps.filter(function (l) { return l.soma; }).length < 2 || !ps.some(function (l) { return l.tot; }) || ps.length > 16) return '';
+  var run = 0, pts = [0], passos = ps.map(function (l) {
+    if (l.soma) { var de = run; run += l.v; pts.push(run); return { l: l, de: de, ate: run, k: 'soma' }; }
+    pts.push(l.v); return { l: l, de: 0, ate: l.v, k: l.tot ? 'tot' : 'sub' };
+  });
+  var mn = Math.min.apply(null, pts), mx = Math.max.apply(null, pts), amp = mx - mn || 1, pos = function (v) { return (v - mn) / amp * 100; };
+  var zero = mn < 0 ? '<b class="cq-zero" style="left:' + pos(0).toFixed(2) + '%"></b>' : '', primeiro = true;
+  var txt = function (l) { return String(l.rot || '').replace(/<[^>]*>/g, ''); };
+  return '<div class="cq" role="img" aria-label="A conta em degraus: ' + esc(ps.map(function (l) { return txt(l) + ' ' + (l.f || fval || fmtR2)(l.v); }).join('; ')) + '">' + passos.map(function (p) {
+    var l = p.l, f = l.f || fval || fmtR2, a = pos(Math.min(p.de, p.ate)), w = Math.max(pos(Math.max(p.de, p.ate)) - a, 0.6);
+    var cls = p.k !== 'soma' ? 'cq-' + p.k : primeiro && l.v >= 0 ? 'cq-base' : l.v < 0 ? 'cq-menos' : 'cq-mais';
+    var val = p.k !== 'soma' || (primeiro && l.v >= 0) ? f(l.v) : (l.v < 0 ? '−' : '+') + f(Math.abs(l.v));
+    if (p.k === 'soma') primeiro = false;
+    return '<div class="cq-l ' + cls + '"><span class="cq-rot" title="' + esc(txt(l)) + '">' + esc(txt(l)) + '</span><span class="cq-pista">' + zero + '<i style="left:' + a.toFixed(2) + '%;width:' + w.toFixed(2) + '%' + (l.cor && p.k === 'soma' ? ';background:' + l.cor : '') + '"></i></span><span class="cq-v">' + (p.k === 'tot' ? '<b>' + val + '</b>' : val) + '</span></div>';
+  }).join('') + '</div>';
+}
+// uma linha que não mexe no valor (ex.: IPI que gera crédito, PIS sem crédito): o que é, por quê e a mudança que a pôs
+function linhaNeutraOr(l) {
+  var mud = l.m ? ' <button class="link or-mud" data-a="orMud" data-id="' + esc(l.m.id) + '" title="Ver a mudança que pôs este valor (rastreabilidade)">' + ic('chart') + esc(l.m.txt) + '</button>' : '';
+  return '<li><b>' + (l.html ? l.rot : esc(l.rot)) + '</b>' + (l.nota ? ' <span class="muted">' + l.nota + '</span>' : '') + mud + '</li>';
 }
 function vazioOr(titulo, txt) { return { titulo: titulo, valor: null, fval: function () { return '—'; }, oque: esc(txt), linhas: [] }; }
 
@@ -16578,7 +17227,7 @@ function exMp(cod, D) {
     ls.push({ op: '', rot: 'Preço de compra', txt: fmtPreciso(n(mp.vc)), info: true, m: mudDoCampo('mp', cod, 'vc', D) });
     ls.push({ op: '', rot: v.origem === 'erro' ? 'A fórmula própria do custo líquido tem erro: usa o preço de compra' : 'Fórmula própria da versão anterior (Ajustes › Impostos)', txt: fmtPreciso(v.valor), info: true });
   } else v.detalhe.forEach(function (d, i) {
-    if (d.info) { ls.push({ op: '', rot: d.rotulo, nota: esc(d.nota || ''), txt: '', info: true, m: d.campo ? mudDoCampo('mp', cod, d.campo, D) : null }); return; }
+    if (d.info) { ls.push({ op: '', rot: d.rotulo, nota: esc(d.nota || ''), txt: '', info: true, neutro: true, m: d.campo ? mudDoCampo('mp', cod, d.campo, D) : null }); return; }
     ls.push({ op: i ? (d.valor < 0 ? '−' : '+') : '', rot: d.rotulo, v: d.valor, soma: true, f: fmtPreciso, m: d.campo ? mudDoCampo('mp', cod, d.campo, D) : null });
   });
   var s = ls.reduce(function (t, l) { return t + (l.soma ? l.v : 0); }, 0);
@@ -18372,6 +19021,13 @@ podeRota = function (r, emp) { if (r === 'hist-molde' && S.emp && !veValores()) 
 ACOES.subNav = function (el) {
   var k = el.dataset.k, ab = el.getAttribute('aria-expanded') !== 'true';
   S.ui.subg = S.ui.subg || {}; S.ui.subg[k] = ab;
+  // sanfona: abrir um subgrupo (Peças, Preços, Fábrica) fecha os outros do mesmo grupo
+  var dono = el.closest('.sn-sub');
+  if (ab && dono) $$('.sn-sgrp[aria-expanded="true"]', dono).forEach(function (o) {
+    if (o === el) return;
+    o.setAttribute('aria-expanded', 'false'); S.ui.subg[o.dataset.k] = false;
+    var ob = o.nextElementSibling; if (ob) ob.classList.remove('aberto');
+  });
   el.setAttribute('aria-expanded', String(ab)); var b = el.nextElementSibling; if (b) b.classList.toggle('aberto', ab);
 };
 // Resumo › Alertas: a tela de alertas é um item próprio no menu
